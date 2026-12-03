@@ -419,9 +419,9 @@ button{touch-action:manipulation}
 .rank-picker.is-open .rank-picker-chevron{transform:rotate(225deg) translate(-1px,-1px);margin-top:7px}
 .rank-picker-panel{position:absolute;top:calc(100% + 8px);left:0;width:100%;max-height:390px;overflow-y:auto;overscroll-behavior:contain;padding:14px;background:#101a2c;border:1px solid #354b69;border-radius:12px;box-shadow:0 18px 42px rgba(0,0,0,.48);z-index:30;scrollbar-color:#405875 #101a2c;scrollbar-width:thin}
 .rank-picker-panel[hidden]{display:none}
-.rank-picker-group+.rank-picker-group{margin-top:15px;padding-top:13px;border-top:1px solid #263750}
-.rank-picker-group-title{margin:0 0 9px;color:#8fa6c2;font-size:9px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.rank-picker-group+.rank-picker-group{margin-top:8px}
 .rank-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.rank-picker-grid-single .rank-picker-option{grid-column:2}
 .rank-picker-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:82px;padding:8px 4px;background:#142238;border:1px solid #2a3b55;border-radius:9px;color:#c5d2e3;font:inherit;font-size:10px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
 .rank-picker-option img{width:46px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28))}
 .rank-picker-option:hover{background:#1c3049;border-color:#5a91b0;color:#fff;box-shadow:0 4px 13px rgba(0,0,0,.24);transform:translateY(-2px)}
