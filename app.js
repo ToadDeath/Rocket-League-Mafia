@@ -228,20 +228,36 @@ function renderRankedLobby(rankData) {
     (player.team_number ? " · TEAM " + player.team_number : "") +
     '</div></div></div>'
   ).join("");
+
   const teams = [1,2].map(teamNo => players.filter(p => Number(p.team_number) === teamNo));
   const hasTeams = teams.some(team => team.length);
+  const teamNames = ["BLUE", "ORANGE"];
+  const teamClasses = ["blue-team", "orange-team"];
   $("rankedTeams").hidden = !hasTeams;
   $("rankedTeams").innerHTML = hasTeams ? teams.map((team, index) =>
-    '<div class="ranked-team"><strong>TEAM ' + (index + 1) + '</strong><span>' +
-    (team.length ? team.map(p => escapeHtml(p.display_name)).join(" · ") : "—") +
-    '</span></div>'
+    '<div class="ranked-team ' + teamClasses[index] + '"><strong>' + teamNames[index] + ' TEAM</strong>' +
+    '<div class="team-roster">' + (team.length ? team.map(p =>
+      '<div class="team-roster-player' + (p.is_me ? ' is-me' : '') + '">' +
+      '<span class="team-roster-name">' + escapeHtml(p.display_name) + (p.is_me ? ' <small>(YOU)</small>' : '') + '</span>' +
+      '<span class="team-roster-rank"><img src="' + rankIconPath(p.rank) + '" alt="">' +
+      escapeHtml(p.rank || "Unranked") + '</span></div>'
+    ).join("") : '<span class="team-empty">—</span>') + '</div></div>'
   ).join("") : "";
+
   const me = players.find(p => p.is_me);
   const myTeam = me && Number(me.team_number);
-  const roster = myTeam ? players.filter(p => Number(p.team_number) === myTeam) : [];
   $("roundTeamInfo").innerHTML = myTeam
-    ? '<div class="round-team-label">YOUR ROCKET LEAGUE TEAM · ' + myTeam + '</div><div class="round-team-roster">' +
-      roster.map(p => escapeHtml(p.display_name)).join(" · ") + '</div>'
+    ? '<div class="round-team-label">YOUR TEAMS · YOU ARE ON ' + (myTeam === 1 ? 'BLUE' : 'ORANGE') + '</div>' +
+      '<div class="round-team-columns">' + teams.map((team, index) =>
+        '<div class="round-team-column ' + teamClasses[index] + '">' +
+        '<div class="round-team-column-title">' + teamNames[index] +
+        (myTeam === index + 1 ? ' · YOUR TEAM' : ' · OPPONENTS') + '</div>' +
+        team.map(p => '<div class="round-team-player' + (p.is_me ? ' is-me' : '') + '">' +
+          '<span>' + escapeHtml(p.display_name) + (p.is_me ? ' (YOU)' : '') + '</span>' +
+          '<span class="round-team-rank"><img src="' + rankIconPath(p.rank) + '" alt="">' +
+          escapeHtml(p.rank || "Unranked") + '</span></div>'
+        ).join("") + '</div>'
+      ).join("") + '</div>'
     : "";
 }
 function readSettings() {
