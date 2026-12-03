@@ -1,6 +1,6 @@
 -- COMPLETE RANK + TASK UPDATE
 -- Apply this one SQL file in Supabase SQL Editor after your current game migrations.
--- Adds rank selection, balanced Rocket League teams, rank-gated unique tasks,
+-- Adds rank selection, rank-paired balanced Rocket League teams, rank-gated unique tasks,
 -- task-specific rewards, and updated task rotation details.
 -- Do not separately run the three component rank migrations.
 
@@ -67,6 +67,7 @@ declare
 v_uid uuid:=auth.uid(); v_room public.rooms%rowtype; v_round public.rounds%rowtype;
 v_count integer; v_imposters integer; v_teammates integer; v_task_ids uuid[];
 v_team_tasks integer; v_imp_tasks integer;
+v_first_team smallint := case when random()<0.5 then 1 else 2 end;
 begin
 if v_uid is null then raise exception 'Sign in is required'; end if;
 select * into v_room from public.rooms where code=upper(trim(p_room_code)) for update;
@@ -87,12 +88,18 @@ if v_team_tasks<v_teammates then raise exception 'You need at least % selected t
 if v_imp_tasks<v_imposters then raise exception 'You need at least % selected imposter tasks for this round. Currently selected: %.',v_imposters,v_imp_tasks; end if;
 insert into public.rounds(room_id,round_number,status) select v_room.id,coalesce(max(round_number),0)+1,'playing' from public.rounds where room_id=v_room.id returning * into v_round;
 with ordered_players as (
-select p.id,row_number() over(order by public.rl_rank_score(p.rocket_league_rank) desc,random()) rn
+select p.id,row_number() over(order by public.rl_rank_score(p.rocket_league_rank) desc,random()) rn,
+count(*) over() player_total
 from public.players p where p.room_id=v_room.id and p.left_at is null and p.last_seen_at>now()-interval '90 seconds'
-), snake as (
-select id,case when ((rn-1)/2)%2=0 then case when rn%2=1 then 1 else 2 end else case when rn%2=1 then 2 else 1 end end team_number from ordered_players
+), rank_pairs as (
+select id,rn,player_total,least(rn,player_total-rn+1) pair_number from ordered_players
+), deal as (
+select id,case when rn=(player_total+1)/2 then v_first_team
+when pair_number%2=1 then v_first_team else 3-v_first_team end team_number
+from rank_pairs
 )
-insert into public.round_team_members(round_id,player_id,team_number) select v_round.id,id,team_number from snake;
+insert into public.round_team_members(round_id,player_id,team_number)
+select v_round.id,id,team_number from deal;
 with ranked as (
 select p.id player_id,row_number() over(order by random()) rn from public.players p
 where p.room_id=v_room.id and p.left_at is null and p.last_seen_at>now()-interval '90 seconds'
