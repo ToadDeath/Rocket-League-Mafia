@@ -52,6 +52,7 @@ async function ensureSignedIn() {
 }
 const rankOrder = ["Unranked","Bronze I","Bronze II","Bronze III","Silver I","Silver II","Silver III","Gold I","Gold II","Gold III","Platinum I","Platinum II","Platinum III","Diamond I","Diamond II","Diamond III","Champion I","Champion II","Champion III","Grand Champion I","Grand Champion II","Grand Champion III","Supersonic Legend"];
 function rankIconPath(rank) { return "assets/" + encodeURIComponent(rank || "Unranked") + ".png"; }
+function taskRankLabel(score) { return Number(score) <= 0 ? "Any rank" : (rankOrder[Number(score)] || "Unranked"); }
 function updateRankPreview(selectId, imageId) {
   const rank = $(selectId).value;
   $(imageId).src = rankIconPath(rank);
@@ -199,7 +200,7 @@ async function loadLobbyTasks() {
     $(targetId).innerHTML = items.map(task => taskSelectionEditing && isLobbyCreator
       ? '<label class="task-option"><input type="checkbox" data-task-id="' + escapeHtml(task.id) +
         '"' + (task.selected ? " checked" : "") + '><span>' + escapeHtml(task.task_text) +
-        '<small class="task-meta">' + escapeHtml(rankOrder[Number(task.min_rank_score)] || "Unranked") + ' · ' +
+        '<small class="task-meta">' + escapeHtml(taskRankLabel(task.min_rank_score)) + ' · ' +
         Number(task.difficulty_points || 3) + ' pts</small></span></label>'
       : '<div class="task-option task-option-readonly' + (task.selected ? ' is-selected' : '') + '"><span>' +
         escapeHtml(task.task_text) + '<small class="task-meta">' + escapeHtml(rankOrder[Number(task.min_rank_score)] || "Unranked") +
