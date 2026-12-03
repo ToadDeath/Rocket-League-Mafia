@@ -94,7 +94,10 @@ function renderTaskRankGroups(items, editable) {
 function updateRankPreview(selectId, imageId) {
   const rank = $(selectId).value;
   const image = $(imageId);
+  const placeholderId = selectId === "hostRank" ? "hostRankPlaceholder" : "joinRankPlaceholder";
+  const placeholder = $(placeholderId);
   image.hidden = !rank;
+  placeholder.hidden = !!rank;
   if (rank) {
     image.src = rankIconPath(rank);
     image.alt = rank + " rank icon";
