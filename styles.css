@@ -429,3 +429,76 @@ button{touch-action:manipulation}
 .rank-picker-option.is-selected{background:#153246;border-color:var(--cyan);color:#e9fbff;box-shadow:inset 0 0 0 1px rgba(84,215,237,.2),0 0 13px rgba(84,215,237,.12)}
 .field-label input::placeholder{color:rgba(145,160,185,.42);opacity:1}
 @media(max-width:480px){.rank-picker-panel{max-height:52vh;padding:11px}.rank-picker-grid{gap:6px}.rank-picker-option{min-height:76px;font-size:9px}.rank-picker-option img{width:40px;height:40px}}
+
+/* Consistent interaction feedback: hover changes appearance, never position. */
+.icon-btn,
+.room-code button,
+.choice,
+.vote-option,
+.task-option:not(.task-option-readonly),
+.dialog-close {
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+
+.icon-btn:hover {
+  background: #17263b;
+  border-color: #45617f;
+  color: var(--text);
+}
+
+.room-code button:hover {
+  color: #a5f1ff;
+  text-shadow: 0 0 10px rgba(84,215,237,.28);
+}
+
+.choice:not(.selected):hover {
+  background: #15263c;
+  border-color: #52718f;
+  color: #f2f7ff;
+}
+
+.choice.selected:hover,
+.vote-option.selected:hover {
+  filter: brightness(1.12);
+}
+
+.vote-option:not(.selected):hover {
+  background: #192b42;
+  border-color: #52718f;
+}
+
+.task-option:not(.task-option-readonly):hover {
+  background: #15263c;
+  border-color: #52718f;
+}
+
+.task-option:not(.task-option-readonly):focus-within {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(84,215,237,.16);
+}
+
+.dialog-close {
+  transition: color .16s ease, background-color .16s ease;
+  border-radius: 6px;
+}
+
+.dialog-close:hover {
+  color: var(--text);
+  background: #22334b;
+}
+
+/* Keep keyboard focus as clear as mouse hover. */
+button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.brand-mark {
+  transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+}
+
+.brand:hover .brand-mark {
+  border-color: var(--cyan);
+  background: rgba(84,215,237,.08);
+}
+
