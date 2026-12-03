@@ -93,7 +93,9 @@ function renderTaskRankGroups(items, editable) {
 
 function updateRankPreview(selectId, imageId) {
   const rank = $(selectId).value;
+  const select = $(selectId);
   const image = $(imageId);
+  select.classList.toggle("rank-unselected", !rank);
   const placeholderId = selectId === "hostRank" ? "hostRankPlaceholder" : "joinRankPlaceholder";
   const placeholder = $(placeholderId);
   image.hidden = !rank;
