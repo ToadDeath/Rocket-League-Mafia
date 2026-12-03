@@ -156,7 +156,7 @@ async function refreshLobby() {
       $("roleSymbol").textContent = assignment.role === "imposter" ? "◆" : "◇";
       $("roleCard").classList.toggle("imposter", assignment.role === "imposter");
       $("roleCard").dataset.role = assignment.role;
-      $("roleTaskTitle").textContent = assignment.task;
+      $("roleTaskTitle").textContent = assignment.task + " · " + Number(assignment.task_points || 3) + " pts";
       $("reportPlayerName").textContent = assignment.player_name || "";
       $("reportRoleLabel").textContent = assignment.role === "imposter" ? "IMPOSTER" : "TEAMMATE";
       $("reportTaskTitle").textContent = assignment.task;
@@ -198,9 +198,13 @@ async function loadLobbyTasks() {
     const items = tasks.filter(task => task.role === role);
     $(targetId).innerHTML = items.map(task => taskSelectionEditing && isLobbyCreator
       ? '<label class="task-option"><input type="checkbox" data-task-id="' + escapeHtml(task.id) +
-        '"' + (task.selected ? " checked" : "") + '><span>' + escapeHtml(task.task_text) + '</span></label>'
+        '"' + (task.selected ? " checked" : "") + '><span>' + escapeHtml(task.task_text) +
+        '<small class="task-meta">' + escapeHtml(rankOrder[Number(task.min_rank_score)] || "Unranked") + ' · ' +
+        Number(task.difficulty_points || 3) + ' pts</small></span></label>'
       : '<div class="task-option task-option-readonly' + (task.selected ? ' is-selected' : '') + '"><span>' +
-        escapeHtml(task.task_text) + '</span><small>' + (task.selected ? 'IN ROTATION' : 'AVAILABLE') + '</small></div>'
+        escapeHtml(task.task_text) + '<small class="task-meta">' + escapeHtml(rankOrder[Number(task.min_rank_score)] || "Unranked") +
+        ' · ' + Number(task.difficulty_points || 3) + ' pts</small></span><small>' +
+        (task.selected ? 'IN ROTATION' : 'AVAILABLE') + '</small></div>'
     ).join("") || '<p class="muted tiny">No tasks available.</p>';
   };
   renderTasks("teammate", "teammateTaskList");
