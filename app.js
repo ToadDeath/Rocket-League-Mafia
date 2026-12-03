@@ -96,17 +96,15 @@ function updateRankPreview(selectId, imageId) {
   const select = $(selectId);
   const image = $(imageId);
   select.classList.toggle("rank-unselected", !rank);
-  const placeholderId = selectId === "hostRank" ? "hostRankPlaceholder" : "joinRankPlaceholder";
-  const placeholder = $(placeholderId);
-  placeholder.hidden = !!rank;
-  image.hidden = true;
+  // Keep the emblem frame visible while the selected rank image loads.
+  image.hidden = false;
   image.alt = "";
-  image.onload = () => { image.hidden = false; };
-  image.onerror = () => { image.hidden = true; };
+  image.onerror = () => {
+    image.removeAttribute("src");
+  };
   if (rank) {
     image.src = rankIconPath(rank);
   } else {
-    image.onload = null;
     image.onerror = null;
     image.removeAttribute("src");
   }
