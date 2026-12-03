@@ -14,12 +14,12 @@ insert into public.tasks(role,task_text,active,min_rank_score,difficulty_points,
 select 'teammate','Score a ceiling shot',true,19,10,'individual'
 where not exists(select 1 from public.tasks where role='teammate' and task_text='Score a ceiling shot');
 insert into public.tasks(role,task_text,active,min_rank_score,difficulty_points,task_scope)
-select 'teammate','Your team gets 3 demos',true,4,6,'team'
-where not exists(select 1 from public.tasks where role='teammate' and task_text='Your team gets 3 demos');
+select 'teammate','Get at least 3 demos',true,7,5,'individual'
+where not exists(select 1 from public.tasks where role='teammate' and task_text='Get at least 3 demos');
 update public.tasks set active=true,min_rank_score=19,difficulty_points=10,task_scope='individual'
 where role='teammate' and task_text='Score a ceiling shot';
-update public.tasks set active=true,min_rank_score=4,difficulty_points=6,task_scope='team'
-where role='teammate' and task_text='Your team gets 3 demos';
+update public.tasks set active=true,min_rank_score=7,difficulty_points=5,task_scope='individual'
+where role='teammate' and task_text='Get at least 3 demos';
 create or replace function public.start_round(p_room_code text)
 returns jsonb
 language plpgsql
