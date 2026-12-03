@@ -93,8 +93,15 @@ function renderTaskRankGroups(items, editable) {
 
 function updateRankPreview(selectId, imageId) {
   const rank = $(selectId).value;
-  $(imageId).src = rankIconPath(rank);
-  $(imageId).alt = rank + " rank icon";
+  const image = $(imageId);
+  image.hidden = !rank;
+  if (rank) {
+    image.src = rankIconPath(rank);
+    image.alt = rank + " rank icon";
+  } else {
+    image.removeAttribute("src");
+    image.alt = "No rank selected";
+  }
 }
 ["hostRank","joinRank"].forEach((selectId) => {
   const imageId = selectId === "hostRank" ? "hostRankIcon" : "joinRankIcon";
@@ -301,7 +308,9 @@ $("saveTaskSelectionBtn").onclick = async () => {
 
 async function createLobby() {
   const name = $("hostName").value.trim();
+  const rank = $("hostRank").value;
   if (!name) return toast("Enter your player name");
+  if (!rank) return toast("Select your Rocket League rank");
   setBusy(true, "makeLobbyBtn");
   try {
     await ensureSignedIn();
@@ -311,7 +320,7 @@ async function createLobby() {
     });
     if (error) throw error;
     currentRoomCode = data.room_code;
-    await saveMyRank($("hostRank").value);
+    await saveMyRank(rank);
     taskLibraryLoadedFor = null;
     taskPanelExpanded = false;
     $("toggleTaskPanelBtn").textContent = "View task rotation";
@@ -333,7 +342,9 @@ async function createLobby() {
 async function joinLobby() {
   const name = $("joinName").value.trim();
   const code = $("roomCodeInput").value.trim().toUpperCase();
+  const rank = $("joinRank").value;
   if (!name || !code) return toast("Enter your player name and room code");
+  if (!rank) return toast("Select your Rocket League rank");
   setBusy(true, "demoJoinBtn");
   try {
     await ensureSignedIn();
@@ -343,7 +354,7 @@ async function joinLobby() {
     });
     if (error) throw error;
     currentRoomCode = data.room_code;
-    await saveMyRank($("joinRank").value);
+    await saveMyRank(rank);
     taskLibraryLoadedFor = null;
     taskPanelExpanded = false;
     $("toggleTaskPanelBtn").textContent = "View task rotation";
