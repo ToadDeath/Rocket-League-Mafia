@@ -106,25 +106,119 @@ function renderTaskRankGroups(items, editable) {
 
 function updateRankPreview(selectId, imageId) {
   const rank = $(selectId).value;
-  const select = $(selectId);
+  const prefix = selectId === "hostRank" ? "host" : "join";
   const image = $(imageId);
-  select.classList.toggle("rank-unselected", !rank);
-  // Keep the emblem frame visible while the selected rank image loads.
-  image.hidden = false;
+  const value = $(prefix + "RankValue");
+  const trigger = $(prefix + "RankTrigger");
   image.alt = "";
-  image.onerror = () => {
-    image.removeAttribute("src");
-  };
+  image.hidden = !rank;
+  image.onerror = () => { image.hidden = true; };
+  image.onload = () => { image.hidden = false; };
   if (rank) {
     image.src = rankIconPath(rank);
+    value.textContent = rank;
   } else {
     image.onerror = null;
+    image.onload = null;
     image.removeAttribute("src");
+    value.textContent = "Select your rank";
   }
+  trigger.classList.toggle("has-rank", !!rank);
+  const panel = $(prefix + "RankOptions");
+  panel.querySelectorAll("[data-rank]").forEach((option) => {
+    const selected = option.dataset.rank === rank;
+    option.classList.toggle("is-selected", selected);
+    option.setAttribute("aria-pressed", String(selected));
+  });
 }
-["hostRank","joinRank"].forEach((selectId) => {
-  const imageId = selectId === "hostRank" ? "hostRankIcon" : "joinRankIcon";
-  $(selectId).addEventListener("change", () => updateRankPreview(selectId, imageId));
+
+const rankPickerGroups = [
+  { label: "Unranked", ranks: ["Unranked"] },
+  { label: "Bronze", ranks: ["Bronze I", "Bronze II", "Bronze III"] },
+  { label: "Silver", ranks: ["Silver I", "Silver II", "Silver III"] },
+  { label: "Gold", ranks: ["Gold I", "Gold II", "Gold III"] },
+  { label: "Platinum", ranks: ["Platinum I", "Platinum II", "Platinum III"] },
+  { label: "Diamond", ranks: ["Diamond I", "Diamond II", "Diamond III"] },
+  { label: "Champion", ranks: ["Champion I", "Champion II", "Champion III"] },
+  { label: "Grand Champion", ranks: ["Grand Champion I", "Grand Champion II", "Grand Champion III"] },
+  { label: "Supersonic Legend", ranks: ["Supersonic Legend"] }
+];
+
+function closeRankPickers(exceptId = null) {
+  document.querySelectorAll(".rank-picker.is-open").forEach((picker) => {
+    if (picker.id === exceptId) return;
+    picker.classList.remove("is-open");
+    const trigger = picker.querySelector(".rank-picker-trigger");
+    const panel = picker.querySelector(".rank-picker-panel");
+    trigger.setAttribute("aria-expanded", "false");
+    panel.hidden = true;
+  });
+}
+
+function renderRankPicker(selectId) {
+  const prefix = selectId === "hostRank" ? "host" : "join";
+  const picker = $(prefix + "RankPicker");
+  const select = $(selectId);
+  const trigger = $(prefix + "RankTrigger");
+  const panel = $(prefix + "RankOptions");
+
+  rankPickerGroups.forEach((group) => {
+    const section = document.createElement("section");
+    section.className = "rank-picker-group";
+    const heading = document.createElement("h3");
+    heading.className = "rank-picker-group-title";
+    heading.textContent = group.label;
+    section.appendChild(heading);
+
+    const grid = document.createElement("div");
+    grid.className = "rank-picker-grid";
+    group.ranks.forEach((rank) => {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "rank-picker-option";
+      option.dataset.rank = rank;
+      option.setAttribute("aria-label", rank);
+      option.setAttribute("aria-pressed", "false");
+
+      const image = document.createElement("img");
+      image.src = rankIconPath(rank);
+      image.alt = "";
+      image.loading = "eager";
+      image.decoding = "async";
+
+      const label = document.createElement("span");
+      label.textContent = rank;
+      option.append(image, label);
+      option.addEventListener("click", () => {
+        select.value = rank;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        closeRankPickers();
+        trigger.focus();
+      });
+      grid.appendChild(option);
+    });
+    section.appendChild(grid);
+    panel.appendChild(section);
+  });
+
+  trigger.addEventListener("click", () => {
+    const opening = panel.hidden;
+    closeRankPickers(picker.id);
+    picker.classList.toggle("is-open", opening);
+    panel.hidden = !opening;
+    trigger.setAttribute("aria-expanded", String(opening));
+  });
+  select.addEventListener("change", () => updateRankPreview(selectId, prefix + "RankIcon"));
+  updateRankPreview(selectId, prefix + "RankIcon");
+}
+
+["hostRank","joinRank"].forEach(renderRankPicker);
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".rank-picker")) closeRankPickers();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeRankPickers();
 });
 async function saveMyRank(rank) {
   const { error } = await db.rpc("set_player_rank", { p_room_code: currentRoomCode, p_rank: rank });
