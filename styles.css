@@ -510,3 +510,24 @@ button:focus-visible {
   background-color: #101d31;
   border-color: #4b7895;
 }
+
+
+/* Distinct team colors and compact rank labels in team rosters. */
+.ranked-team.blue-team,.round-team-column.blue-team{background:linear-gradient(145deg,#102b49,#101f34);border-color:#28649a}
+.ranked-team.orange-team,.round-team-column.orange-team{background:linear-gradient(145deg,#40251e,#241b1b);border-color:#9a5738}
+.ranked-team.blue-team>strong,.round-team-column.blue-team .round-team-column-title{color:#62b5ff}
+.ranked-team.orange-team>strong,.round-team-column.orange-team .round-team-column-title{color:#ff9a62}
+.team-roster,.round-team-columns{display:grid;gap:7px}
+.team-roster-player,.round-team-player{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;color:#e0e9f5;font-size:11px}
+.team-roster-player.is-me,.round-team-player.is-me{font-weight:800}
+.team-roster-name,.round-team-player>span:first-child{min-width:0;overflow-wrap:anywhere}
+.team-roster-name small{color:#fff;font-size:9px;letter-spacing:.5px}
+.team-roster-rank,.round-team-rank{display:flex;align-items:center;gap:4px;flex:none;color:#aebed4;font-size:9px;font-weight:600}
+.team-roster-rank img,.round-team-rank img{width:19px;height:19px;object-fit:contain}
+.team-empty{color:var(--muted);font-size:11px}
+.round-team-info{background:transparent;border:0;padding:0}
+.round-team-columns{grid-template-columns:1fr 1fr;gap:8px}
+.round-team-column{display:grid;align-content:start;gap:7px;min-width:0;padding:9px;border:1px solid;border-radius:8px}
+.round-team-column-title{font-size:9px;font-weight:900;letter-spacing:.8px;margin-bottom:2px}
+.round-team-player{align-items:flex-start;font-size:10px}
+@media(max-width:420px){.round-team-columns{grid-template-columns:1fr}.team-roster-player{font-size:10px}}
