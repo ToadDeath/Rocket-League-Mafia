@@ -55,7 +55,7 @@ for v_attempt in 1..300 loop
     from public.rounds where room_id=v_room.id and status='completed'
     order by round_number desc limit 6
   ), repeated_pairs as (
-    select count(*)::integer repeat_count
+    select coalesce(sum(7-rr.age),0)::integer repeat_count
     from candidate a
     join candidate b on a.team_number=b.team_number and a.id<b.id
     join public.round_team_members old_a on old_a.player_id=a.id
