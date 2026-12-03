@@ -18,8 +18,21 @@ let busy = false;
 let currentRoundId = null;
 let assignmentLoadedFor = null;
 
+const warmedRankIcons = new Set();
+function warmRankIcons() {
+  rankOrder.forEach((rank) => {
+    const src = rankIconPath(rank);
+    if (warmedRankIcons.has(src)) return;
+    warmedRankIcons.add(src);
+    const image = new Image();
+    image.decoding = "async";
+    image.fetchPriority = "low";
+    image.src = src;
+  });
+}
 function show(id) {
   screens.forEach((screen) => screen.classList.toggle("active", screen.id === id));
+  if (id === "createScreen" || id === "joinScreen") warmRankIcons();
   window.scrollTo(0, 0);
 }
 function toast(message) {
