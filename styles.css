@@ -403,13 +403,29 @@ button{touch-action:manipulation}
 .task-rank-group{margin:0 0 18px}.task-rank-heading{display:flex;align-items:center;gap:9px;margin:0 0 9px;padding:0 0 8px;border-bottom:1px solid #263a55;color:#dce7f7;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}.task-rank-heading-icon{width:34px;height:34px;object-fit:contain;flex:none}.task-rank-items{display:grid;gap:7px}.task-rank-group:first-child .task-rank-heading{padding-left:3px}.task-rank-heading span{line-height:1.2}.task-rank-group+.task-rank-group{padding-top:2px}
 
 
-/* Keep the rank emblem beside its selector on create and join screens. */
-.rank-select-row{display:flex;align-items:center;gap:12px}
-.rank-select-row select{flex:1;min-width:0}
-.rank-select-row img{width:48px;height:48px;object-fit:contain;flex:none;background:#101a2c;border:1px solid #2b3b55;border-radius:8px;padding:3px}
-.rank-picker-help{color:var(--muted);font-size:10px;font-weight:500;line-height:1.4}
-
+/* Compact rank selector that opens into a visual emblem grid. */
+.rank-field{position:relative}
+.rank-picker{position:relative;width:100%;z-index:1}
+.rank-picker.is-open{z-index:20}
+.rank-value{display:none}
+.rank-picker-trigger{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:9px 13px;background:#0d1728;border:1px solid #30415c;border-radius:8px;color:rgba(145,160,185,.58);font:inherit;font-size:13px;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.rank-picker-trigger:hover,.rank-picker.is-open .rank-picker-trigger{border-color:#4b7895;background:#101d31}
+.rank-picker-trigger:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.rank-picker-trigger.has-rank{color:var(--text)}
+.rank-picker-trigger img{width:42px;height:42px;object-fit:contain;flex:none;background:#101a2c;border:1px solid #2b3b55;border-radius:7px;padding:2px}
+.rank-picker-trigger img[hidden]{display:none}
+.rank-picker-value{flex:1;min-width:0}
+.rank-picker-chevron{width:9px;height:9px;border-right:2px solid #8fa3bd;border-bottom:2px solid #8fa3bd;transform:rotate(45deg) translateY(-2px);transition:transform .18s ease;flex:none;margin:0 4px 4px 8px}
+.rank-picker.is-open .rank-picker-chevron{transform:rotate(225deg) translate(-1px,-1px);margin-top:7px}
+.rank-picker-panel{position:absolute;top:calc(100% + 8px);left:0;width:100%;max-height:390px;overflow-y:auto;overscroll-behavior:contain;padding:14px;background:#101a2c;border:1px solid #354b69;border-radius:12px;box-shadow:0 18px 42px rgba(0,0,0,.48);z-index:30;scrollbar-color:#405875 #101a2c;scrollbar-width:thin}
+.rank-picker-panel[hidden]{display:none}
+.rank-picker-group+.rank-picker-group{margin-top:15px;padding-top:13px;border-top:1px solid #263750}
+.rank-picker-group-title{margin:0 0 9px;color:#8fa6c2;font-size:9px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.rank-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.rank-picker-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:82px;padding:8px 4px;background:#142238;border:1px solid #2a3b55;border-radius:9px;color:#c5d2e3;font:inherit;font-size:10px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
+.rank-picker-option img{width:46px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28))}
+.rank-picker-option:hover{background:#1c3049;border-color:#5a91b0;color:#fff;box-shadow:0 4px 13px rgba(0,0,0,.24);transform:translateY(-2px)}
+.rank-picker-option:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.rank-picker-option.is-selected{background:#153246;border-color:var(--cyan);color:#e9fbff;box-shadow:inset 0 0 0 1px rgba(84,215,237,.2),0 0 13px rgba(84,215,237,.12)}
 .field-label input::placeholder{color:rgba(145,160,185,.42);opacity:1}
-.rank-select-row select.rank-unselected{color:rgba(145,160,185,.42);opacity:1;-webkit-text-fill-color:rgba(145,160,185,.42)}
-.rank-select-row select.rank-unselected:focus{color:var(--text)}
-.rank-select-row select option{background:#0d1728;color:#edf4ff}
+@media(max-width:480px){.rank-picker-panel{max-height:52vh;padding:11px}.rank-picker-grid{gap:6px}.rank-picker-option{min-height:76px;font-size:9px}.rank-picker-option img{width:40px;height:40px}}
