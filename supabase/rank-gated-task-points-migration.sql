@@ -36,6 +36,10 @@ declare
   v_task_ids uuid[];
   v_team_tasks integer;
   v_imp_tasks integer;
+  v_player record;
+  v_task_id uuid;
+  v_task_points integer;
+  v_used_task_ids uuid[] := '{}'::uuid[];
 begin
   if v_uid is null then raise exception 'Sign in is required'; end if;
 
@@ -100,33 +104,31 @@ begin
   where room_id = v_room.id
   returning * into v_round;
 
-  with ranked as (
-    select p.id as player_id,
-           public.rl_rank_score(p.rocket_league_rank) as strength,
-           row_number() over(order by random()) as rn
-    from public.players p
-    where p.room_id=v_room.id and p.left_at is null
-      and p.last_seen_at>now()-interval '90 seconds'
-  ),
-  chosen as (
-    select player_id,strength,
-      case when rn<=v_imposters then 'imposter' else 'teammate' end as role,
-      case when rn<=v_imposters then rn else rn-v_imposters end as role_rn
-    from ranked
-  ),
-  task_candidates as (
-    select c.player_id,c.role,t.id as task_id,t.difficulty_points,
-      row_number() over(partition by c.player_id order by random()) as pick
-    from chosen c join public.tasks t on t.role=c.role
-    where t.active and t.id=any(v_task_ids) and t.min_rank_score<=c.strength
-  )
-  insert into public.assignments(round_id,player_id,role,task_id,assigned_task_points)
-  select v_round.id,c.player_id,c.role,t.task_id,t.difficulty_points
-  from chosen c join task_candidates t on t.player_id=c.player_id and t.pick=1;
-
-  if (select count(*) from public.assignments where round_id=v_round.id)<>v_count then
-    raise exception 'The selected task rotation does not contain an eligible task for every player rank. The host should select more low-rank tasks or adjust task eligibility.';
-  end if;
+  v_used_task_ids := '{}'::uuid[];
+  for v_player in
+    with shuffled as (
+      select p.id as player_id,public.rl_rank_score(p.rocket_league_rank) as strength,
+        row_number() over(order by random()) as rn
+      from public.players p where p.room_id=v_room.id and p.left_at is null
+        and p.last_seen_at>now()-interval '90 seconds'
+    ), role_assignments as (
+      select player_id,strength,case when rn<=v_imposters then 'imposter' else 'teammate' end as role
+      from shuffled
+    )
+    select player_id,strength,role from role_assignments order by role,strength,random()
+  loop
+    select t.id,t.difficulty_points into v_task_id,v_task_points
+    from public.tasks t where t.active and t.id=any(v_task_ids) and t.role=v_player.role
+      and t.min_rank_score<=v_player.strength and not (t.id=any(v_used_task_ids))
+    order by random() limit 1;
+    if v_task_id is null then
+      raise exception 'No unused selected task is eligible for a player rank. The host needs more eligible tasks in the rotation.';
+    end if;
+    insert into public.assignments(round_id,player_id,role,task_id,assigned_task_points)
+    values(v_round.id,v_player.player_id,v_player.role,v_task_id,v_task_points);
+    v_used_task_ids:=array_append(v_used_task_ids,v_task_id);
+    v_task_id:=null;
+  end loop;
 
   update public.rounds set imposter_player_id = (
     select player_id from public.assignments
