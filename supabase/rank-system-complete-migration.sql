@@ -1,5 +1,5 @@
 -- COMPLETE RANK + TASK UPDATE
--- Apply this one SQL file in Supabase SQL Editor after your current migrations.
+-- Apply this one SQL file in Supabase SQL Editor after your current game migrations.
 -- Adds rank selection, balanced Rocket League teams, rank-gated unique tasks,
 -- task-specific rewards, and updated task rotation details.
 -- Do not separately run the three component rank migrations.
