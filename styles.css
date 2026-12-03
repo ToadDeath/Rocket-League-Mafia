@@ -410,6 +410,6 @@ button{touch-action:manipulation}
 .rank-picker-help{color:var(--muted);font-size:10px;font-weight:500;line-height:1.4}
 
 .field-label input::placeholder{color:rgba(145,160,185,.42);opacity:1}
-.rank-select-row select.rank-unselected{color:rgba(145,160,185,.42)}
+.rank-select-row select.rank-unselected{color:rgba(145,160,185,.42);opacity:1;-webkit-text-fill-color:rgba(145,160,185,.42)}
 .rank-select-row select.rank-unselected:focus{color:var(--text)}
 .rank-select-row select option{background:#0d1728;color:#edf4ff}
