@@ -51,7 +51,7 @@ async function ensureSignedIn() {
   return result.data.session;
 }
 const rankOrder = ["Unranked","Bronze I","Bronze II","Bronze III","Silver I","Silver II","Silver III","Gold I","Gold II","Gold III","Platinum I","Platinum II","Platinum III","Diamond I","Diamond II","Diamond III","Champion I","Champion II","Champion III","Grand Champion I","Grand Champion II","Grand Champion III","Supersonic Legend"];
-function rankIconPath(rank) { return "assets/" + encodeURIComponent(rank || "Unranked") + ".png"; }
+function rankIconPath(rank) { return "assets/ranks/" + encodeURIComponent(rank || "Unranked") + ".png"; }
 function taskRankLabel(score) { return taskRankGroup(score).label; }
 const majorRankGroups = [
   { label: "All ranks", min: 0, rank: null },
