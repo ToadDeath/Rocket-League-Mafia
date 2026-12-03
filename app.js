@@ -165,13 +165,8 @@ function renderRankPicker(selectId) {
   rankPickerGroups.forEach((group) => {
     const section = document.createElement("section");
     section.className = "rank-picker-group";
-    const heading = document.createElement("h3");
-    heading.className = "rank-picker-group-title";
-    heading.textContent = group.label;
-    section.appendChild(heading);
-
     const grid = document.createElement("div");
-    grid.className = "rank-picker-grid";
+    grid.className = "rank-picker-grid" + (group.ranks.length === 1 ? " rank-picker-grid-single" : "");
     group.ranks.forEach((rank) => {
       const option = document.createElement("button");
       option.type = "button";
