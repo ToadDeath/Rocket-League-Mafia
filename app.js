@@ -52,7 +52,45 @@ async function ensureSignedIn() {
 }
 const rankOrder = ["Unranked","Bronze I","Bronze II","Bronze III","Silver I","Silver II","Silver III","Gold I","Gold II","Gold III","Platinum I","Platinum II","Platinum III","Diamond I","Diamond II","Diamond III","Champion I","Champion II","Champion III","Grand Champion I","Grand Champion II","Grand Champion III","Supersonic Legend"];
 function rankIconPath(rank) { return "assets/" + encodeURIComponent(rank || "Unranked") + ".png"; }
-function taskRankLabel(score) { return Number(score) <= 0 ? "Any rank" : (rankOrder[Number(score)] || "Unranked"); }
+function taskRankLabel(score) { return taskRankGroup(score).label; }
+const majorRankGroups = [
+  { label: "All ranks", min: 0, rank: null },
+  { label: "Bronze", min: 1, rank: "Bronze III" },
+  { label: "Silver", min: 4, rank: "Silver III" },
+  { label: "Gold", min: 7, rank: "Gold III" },
+  { label: "Platinum", min: 10, rank: "Platinum III" },
+  { label: "Diamond", min: 13, rank: "Diamond III" },
+  { label: "Champion", min: 16, rank: "Champion III" },
+  { label: "Grand Champion", min: 19, rank: "Grand Champion III" },
+  { label: "Supersonic Legend", min: 22, rank: "Supersonic Legend" }
+];
+function taskRankGroup(score) {
+  const value = Number(score) || 0;
+  return [...majorRankGroups].reverse().find(group => group.min > 0 && value >= group.min)
+    || majorRankGroups[0];
+}
+function renderTaskRankGroups(items, editable) {
+  return majorRankGroups.map(group => {
+    const tasks = items.filter(task => taskRankGroup(task.min_rank_score).label === group.label);
+    if (!tasks.length) return "";
+    const heading = group.rank
+      ? '<img class="task-rank-heading-icon" src="' + rankIconPath(group.rank) + '" alt="' +
+        escapeHtml(group.rank) + ' rank icon">'
+      : "";
+    return '<section class="task-rank-group"><h4 class="task-rank-heading">' + heading +
+      '<span>' + escapeHtml(group.label) + '</span></h4><div class="task-rank-items">' +
+      tasks.map(task => editable
+        ? '<label class="task-option"><input type="checkbox" data-task-id="' + escapeHtml(task.id) +
+          '"' + (task.selected ? " checked" : "") + '><span>' + escapeHtml(task.task_text) +
+          '<small class="task-meta">' + Number(task.difficulty_points || 3) + ' pts</small></span></label>'
+        : '<div class="task-option task-option-readonly' + (task.selected ? ' is-selected' : '') +
+          '"><span>' + escapeHtml(task.task_text) + '<small class="task-meta">' +
+          Number(task.difficulty_points || 3) + ' pts</small></span><small>' +
+          (task.selected ? 'IN ROTATION' : 'AVAILABLE') + '</small></div>'
+      ).join("") + '</div></section>';
+  }).join("") || '<p class="muted tiny">No tasks available.</p>';
+}
+
 function updateRankPreview(selectId, imageId) {
   const rank = $(selectId).value;
   $(imageId).src = rankIconPath(rank);
@@ -197,16 +235,7 @@ async function loadLobbyTasks() {
   const tasks = data.tasks || [];
   const renderTasks = (role, targetId) => {
     const items = tasks.filter(task => task.role === role);
-    $(targetId).innerHTML = items.map(task => taskSelectionEditing && isLobbyCreator
-      ? '<label class="task-option"><input type="checkbox" data-task-id="' + escapeHtml(task.id) +
-        '"' + (task.selected ? " checked" : "") + '><span>' + escapeHtml(task.task_text) +
-        '<small class="task-meta">' + escapeHtml(taskRankLabel(task.min_rank_score)) + ' · ' +
-        Number(task.difficulty_points || 3) + ' pts</small></span></label>'
-      : '<div class="task-option task-option-readonly' + (task.selected ? ' is-selected' : '') + '"><span>' +
-        escapeHtml(task.task_text) + '<small class="task-meta">' + escapeHtml(rankOrder[Number(task.min_rank_score)] || "Unranked") +
-        ' · ' + Number(task.difficulty_points || 3) + ' pts</small></span><small>' +
-        (task.selected ? 'IN ROTATION' : 'AVAILABLE') + '</small></div>'
-    ).join("") || '<p class="muted tiny">No tasks available.</p>';
+    $(targetId).innerHTML = renderTaskRankGroups(items, taskSelectionEditing && isLobbyCreator);
   };
   renderTasks("teammate", "teammateTaskList");
   renderTasks("imposter", "imposterTaskList");
