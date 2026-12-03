@@ -408,7 +408,7 @@ button{touch-action:manipulation}
 .rank-picker{position:relative;width:100%;z-index:1}
 .rank-picker.is-open{z-index:20}
 .rank-value{display:none}
-.rank-picker-trigger{display:flex;align-items:center;gap:12px;width:100%;height:64px;min-height:64px;padding:9px 13px;background:#0d1728;border:1px solid #30415c;border-radius:8px;color:#afbdd0;font:inherit;font-size:11px;font-weight:500;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.rank-picker-trigger{display:flex;align-items:center;gap:12px;width:100%;height:64px;min-height:64px;padding:9px 13px;background:#0d1728;border:1px solid #30415c;border-radius:8px;color:rgba(145,160,185,.42);font:inherit;font-size:11px;font-weight:500;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
 .rank-picker-trigger:hover,.rank-picker.is-open .rank-picker-trigger{border-color:#4b7895;background:#101d31}
 .rank-picker-trigger:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .rank-picker-trigger.has-rank{color:var(--text)}
@@ -502,3 +502,11 @@ button:focus-visible {
   background: rgba(84,215,237,.08);
 }
 
+/* Match the native form dropdowns to the rank picker's hover feedback. */
+.field-label select {
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.field-label select:hover {
+  background-color: #101d31;
+  border-color: #4b7895;
+}
