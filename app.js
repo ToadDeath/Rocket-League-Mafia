@@ -50,6 +50,46 @@ async function ensureSignedIn() {
   if (result.error) throw result.error;
   return result.data.session;
 }
+const rankOrder = ["Unranked","Bronze I","Bronze II","Bronze III","Silver I","Silver II","Silver III","Gold I","Gold II","Gold III","Platinum I","Platinum II","Platinum III","Diamond I","Diamond II","Diamond III","Champion I","Champion II","Champion III","Grand Champion I","Grand Champion II","Grand Champion III","Supersonic Legend"];
+function rankIconPath(rank) { return "assets/" + encodeURIComponent(rank || "Unranked") + ".png"; }
+function updateRankPreview(selectId, imageId) {
+  const rank = $(selectId).value;
+  $(imageId).src = rankIconPath(rank);
+  $(imageId).alt = rank + " rank icon";
+}
+["hostRank","joinRank"].forEach((selectId) => {
+  const imageId = selectId === "hostRank" ? "hostRankIcon" : "joinRankIcon";
+  $(selectId).addEventListener("change", () => updateRankPreview(selectId, imageId));
+});
+async function saveMyRank(rank) {
+  const { error } = await db.rpc("set_player_rank", { p_room_code: currentRoomCode, p_rank: rank });
+  if (error) throw error;
+}
+function renderRankedLobby(rankData) {
+  const players = rankData.players || [];
+  $("playerList").innerHTML = players.map((player) =>
+    '<div class="player"><img class="rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
+    escapeHtml(player.rank) + '"><div><div class="player-name">' + escapeHtml(player.display_name) +
+    '</div><div class="player-status">' + escapeHtml(player.rank || "Unranked") +
+    (player.team_number ? " · TEAM " + player.team_number : "") +
+    '</div></div></div>'
+  ).join("");
+  const teams = [1,2].map(teamNo => players.filter(p => Number(p.team_number) === teamNo));
+  const hasTeams = teams.some(team => team.length);
+  $("rankedTeams").hidden = !hasTeams;
+  $("rankedTeams").innerHTML = hasTeams ? teams.map((team, index) =>
+    '<div class="ranked-team"><strong>TEAM ' + (index + 1) + '</strong><span>' +
+    (team.length ? team.map(p => escapeHtml(p.display_name)).join(" · ") : "—") +
+    '</span></div>'
+  ).join("") : "";
+  const me = players.find(p => p.is_me);
+  const myTeam = me && Number(me.team_number);
+  const roster = myTeam ? players.filter(p => Number(p.team_number) === myTeam) : [];
+  $("roundTeamInfo").innerHTML = myTeam
+    ? '<div class="round-team-label">YOUR ROCKET LEAGUE TEAM · ' + myTeam + '</div><div class="round-team-roster">' +
+      roster.map(p => escapeHtml(p.display_name)).join(" · ") + '</div>'
+    : "";
+}
 function readSettings() {
   return {
     imposter_count: Number($("imposterCount").value),
@@ -82,6 +122,9 @@ async function refreshLobby() {
   }
   $("roomCode").textContent = data.room_code;
   const players = data.players || [];
+  const { data: rankedData, error: rankedError } = await db.rpc("get_lobby_players", { p_room_code: currentRoomCode });
+  if (rankedError) { console.error(rankedError); toast("Couldn't load player ranks: " + rankedError.message); }
+  else renderRankedLobby(rankedData);
   isLobbyCreator = !!data.is_creator;
   if (data.room_status === "finished") { await showFinalStandings(); return; }
   $("endGameBtn").hidden = !isLobbyCreator;
@@ -132,13 +175,6 @@ async function refreshLobby() {
     await updateRoundProgress(players, data.current_round.status, data.my_player_id);
   }
   $("playerCount").textContent = players.length + (players.length === 1 ? " PLAYER" : " PLAYERS");
-  $("playerList").innerHTML = players.map((player, index) =>
-    '<div class="player"><div class="avatar">' +
-    escapeHtml((player.display_name || "?").slice(0, 1).toUpperCase()) +
-    '</div><div><div class="player-name">' + escapeHtml(player.display_name) +
-    '</div><div class="player-status">' + (index === 0 ? "IN THE LOBBY" : "CONNECTED") +
-    '</div></div></div>'
-  ).join("");
   } finally {
     lobbyRefreshInFlight = false;
   }
@@ -241,6 +277,7 @@ async function createLobby() {
     });
     if (error) throw error;
     currentRoomCode = data.room_code;
+    await saveMyRank($("hostRank").value);
     taskLibraryLoadedFor = null;
     taskPanelExpanded = false;
     $("toggleTaskPanelBtn").textContent = "View task rotation";
@@ -272,6 +309,7 @@ async function joinLobby() {
     });
     if (error) throw error;
     currentRoomCode = data.room_code;
+    await saveMyRank($("joinRank").value);
     taskLibraryLoadedFor = null;
     taskPanelExpanded = false;
     $("toggleTaskPanelBtn").textContent = "View task rotation";
