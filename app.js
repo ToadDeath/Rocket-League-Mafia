@@ -98,14 +98,17 @@ function updateRankPreview(selectId, imageId) {
   select.classList.toggle("rank-unselected", !rank);
   const placeholderId = selectId === "hostRank" ? "hostRankPlaceholder" : "joinRankPlaceholder";
   const placeholder = $(placeholderId);
-  image.hidden = !rank;
   placeholder.hidden = !!rank;
+  image.hidden = true;
+  image.alt = "";
+  image.onload = () => { image.hidden = false; };
+  image.onerror = () => { image.hidden = true; };
   if (rank) {
     image.src = rankIconPath(rank);
-    image.alt = rank + " rank icon";
   } else {
+    image.onload = null;
+    image.onerror = null;
     image.removeAttribute("src");
-    image.alt = "No rank selected";
   }
 }
 ["hostRank","joinRank"].forEach((selectId) => {
