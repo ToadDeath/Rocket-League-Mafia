@@ -255,17 +255,11 @@ function renderTeamColumns(players, targetId, panelId, cardMode = false) {
 
 function renderRankedLobby(rankData) {
   const players = rankData.players || [];
-  const hasTeams = players.some(player => Number(player.team_number) === 1 || Number(player.team_number) === 2);
-  if (hasTeams) {
-    $("playerPanelTitle").textContent = "TEAMS";
-    renderTeamColumns(players, "playerList", null);
-  } else {
-    $("playerPanelTitle").textContent = "PLAYERS";
-    $("playerList").innerHTML = players.map(player =>
-      '<div class="player' + (player.is_me ? ' is-me' : '') + '"><img class="rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
-      escapeHtml(player.rank || "Unranked") + '"><div class="player-name">' + escapeHtml(player.display_name) + '</div></div>'
-    ).join("");
-  }
+  $("playerPanelTitle").textContent = "PLAYERS";
+  $("playerList").innerHTML = players.map(player =>
+    '<div class="player' + (player.is_me ? ' is-me' : '') + '"><img class="rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
+    escapeHtml(player.rank || "Unranked") + '"><div class="player-name">' + escapeHtml(player.display_name) + '</div></div>'
+  ).join("");
 }
 function readSettings() {
   return {
