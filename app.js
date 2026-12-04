@@ -328,7 +328,11 @@ async function refreshLobby() {
       });
       if (assignmentError) throw assignmentError;
       $("roundNumber").textContent = String(data.current_round.round_number).padStart(2, "0");
+      const myRank = rankedData?.players?.find(player => player.id === data.my_player_id)?.rank || "Unranked";
+      $("rolePlayerRankIcon").src = rankIconPath(myRank);
+      $("rolePlayerRankIcon").alt = myRank + " rank";
       $("rolePlayerName").textContent = assignment.player_name || "";
+      if (rankedData?.players) renderTeamColumns(rankedData.players, "roundTeamRoster", "roundTeamPanel", true);
       $("roleTitle").textContent = assignment.role === "imposter" ? "IMPOSTER" : "TEAMMATE";
       $("roleSymbol").textContent = assignment.role === "imposter" ? "◆" : "◇";
       $("roleCard").classList.toggle("imposter", assignment.role === "imposter");
