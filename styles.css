@@ -581,3 +581,5 @@ button:focus-visible {
 @media(max-width:650px){
   #playerList:has(.team-roster-column),.team-roster-columns,.revealed-cards-grid{grid-template-columns:1fr}
 }
+
+.rank-guidance{display:block;margin-top:3px;color:var(--muted-text,#8b98a8);font-size:11px;font-weight:400;letter-spacing:0;text-transform:none}
