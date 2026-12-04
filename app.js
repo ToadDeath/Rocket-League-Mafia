@@ -791,7 +791,7 @@ async function showRoundResults() {
       (showMovement ? '<small class="' + movementClass + '">' + movementText + ' places</small>' : '') + '</div>' +
       '<div class="score-total"><strong class="leaderboard-score">' + player.score + '<small>PTS</small></strong>' +
       '<small class="round-points ' + (Number(player.round_points) > 0 ? 'points-up' : Number(player.round_points) < 0 ? 'points-down' : 'points-zero') +
-      '">' + (Number(player.round_points) > 0 ? '+' : '') + Number(player.round_points || 0) + ' this round</small></div></div>';
+      '">' + (Number(player.round_points) > 0 ? '+' : '') + Number(player.round_points || 0) + '</small></div></div>';
   }).join("");
   const teamByPlayerId = new Map(roundTeamPlayers.map(player => [player.id, player]));
   const cards = data.cards || [];
