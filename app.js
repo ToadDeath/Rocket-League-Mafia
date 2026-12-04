@@ -883,11 +883,7 @@ async function showFinalStandings() {
   const myPlayerId = roomData.my_player_id;
   const topScore = board.length ? Number(board[0].score) : null;
   const tiedForFirst = board.filter(player => Number(player.score) === topScore);
-  const hasSoleWinner = board.length > 0 && tiedForFirst.length === 1;
-  const viewerWon = hasSoleWinner && board[0].player_id === myPlayerId;
   $("finalStandings").innerHTML = board.map((player, index) => {
-    const isWinner = hasSoleWinner && index === 0;
-    const isMyWin = isWinner && viewerWon;
     const isTied = tiedForFirst.length > 1 && Number(player.score) === topScore;
     const isMe = player.player_id === myPlayerId;
     const rowClass = (isMe ? "is-you " : "") + (isTied ? "game-tied" : isMe ? "game-self" : "");
@@ -897,7 +893,7 @@ async function showFinalStandings() {
       '</div><div class="scoreboard-player"><strong>' + escapeHtml(player.display_name) +
       tag + '</strong></div><div class="score-total"><strong class="leaderboard-score">' + player.score + '<small>PTS</small></strong></div></div>';
   }).join("");
-  $("gameWinnerTitle").textContent = hasSoleWinner
+  $("gameWinnerTitle").textContent = tiedForFirst.length === 1
     ? board[0].display_name + " wins!"
     : tiedForFirst.length > 1 ? "It's a tie!" : "Game complete";
   show("endScreen");
