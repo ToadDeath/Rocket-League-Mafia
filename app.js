@@ -771,9 +771,7 @@ async function showRoundResults() {
     ["Secret task", taskResult, data.task_points],
     ["Vote", voteLabel, data.vote_points]
   ];
-  $("pointsBreakdown").innerHTML = '<div class="points-breakdown-heading"><strong>YOUR POINTS THIS ROUND</strong><span class="' +
-    (Number(data.my_round_points) > 0 ? 'points-up' : Number(data.my_round_points) < 0 ? 'points-down' : 'points-zero') +
-    '">' + signedPoints(data.my_round_points) + '</span></div>' +
+  $("pointsBreakdown").innerHTML = '<div class="points-breakdown-heading"><strong>YOUR POINTS THIS ROUND</strong></div>' +
     '<div class="points-breakdown-grid">' +
     pointRows.map(([label, status, points]) =>
       '<div class="points-breakdown-row"><div><strong>' + label + '</strong><small>' + status + '</small></div>' +
@@ -791,7 +789,9 @@ async function showRoundResults() {
       '<div class="scoreboard-player"><strong>' + escapeHtml(player.display_name) +
       (player.is_you ? ' <span class="you-tag">YOU</span>' : '') + '</strong>' +
       (showMovement ? '<small class="' + movementClass + '">' + movementText + ' places</small>' : '') + '</div>' +
-      '<div class="score-total"><strong class="leaderboard-score">' + player.score + '<small>PTS</small></strong></div></div>';
+      '<div class="score-total"><strong class="leaderboard-score">' + player.score + '<small>PTS</small></strong>' +
+      '<small class="round-points ' + (Number(player.round_points) > 0 ? 'points-up' : Number(player.round_points) < 0 ? 'points-down' : 'points-zero') +
+      '">' + (Number(player.round_points) > 0 ? '+' : '') + Number(player.round_points || 0) + ' this round</small></div></div>';
   }).join("");
   const teamByPlayerId = new Map(roundTeamPlayers.map(player => [player.id, player]));
   const cards = data.cards || [];
