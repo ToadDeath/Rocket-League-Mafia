@@ -100,11 +100,11 @@ function renderTaskRankGroups(items, editable, role, sharedPool) {
           : Number(role === "teammate" ? teammatePoints : imposterPoints) + ' pts';
         return editable
           ? '<label class="task-option"><input type="checkbox" data-task-id="' + escapeHtml(task.id) +
-            '"' + (task.selected ? " checked" : "") + '><span>' + escapeHtml(task.task_text) +
-            '<small class="task-meta">' + pointsLabel + '</small></span></label>'
+            '"' + (task.selected ? " checked" : "") + '><span class="task-option-copy"><span class="task-name">' +
+            escapeHtml(task.task_text) + '</span><small class="task-meta">' + pointsLabel + '</small></span></label>'
           : '<div class="task-option task-option-readonly' + (task.selected ? ' is-selected' : '') +
-            '"><span>' + escapeHtml(task.task_text) + '<small class="task-meta">' +
-            pointsLabel + '</small></span><small>' +
+            '"><span class="task-option-copy"><span class="task-name">' + escapeHtml(task.task_text) +
+            '</span><small class="task-meta">' + pointsLabel + '</small></span><small>' +
             (task.selected ? 'IN ROTATION' : 'AVAILABLE') + '</small></div>';
       }).join("") + '</div></section>';
   }).join("") || '<p class="muted tiny">No tasks available.</p>';
@@ -225,32 +225,47 @@ async function saveMyRank(rank) {
   const { error } = await db.rpc("set_player_rank", { p_room_code: currentRoomCode, p_rank: rank });
   if (error) throw error;
 }
-function renderRankedLobby(rankData) {
-  const players = rankData.players || [];
-  $("playerList").innerHTML = players.map((player) =>
-    '<div class="player' + (player.is_me ? ' is-me' : '') + '"><img class="rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
-    escapeHtml(player.rank) + '"><div><div class="player-name">' + escapeHtml(player.display_name) +
-    '</div><div class="player-status">' + escapeHtml(player.rank || "Unranked") +
-    '</div></div></div>'
+function renderTeamColumns(players, targetId, panelId, cardMode = false) {
+  const teams = [1, 2].map(teamNo => players.filter(player => Number(player.team_number) === teamNo));
+  const hasTeams = teams.some(team => team.length);
+  const target = $(targetId);
+  const panel = panelId ? $(panelId) : null;
+  if (panel) panel.hidden = !hasTeams;
+  if (!hasTeams) {
+    target.innerHTML = "";
+    return false;
+  }
+  const names = ["BLUE", "ORANGE"];
+  const classes = ["blue-team", "orange-team"];
+  target.innerHTML = teams.map((team, index) =>
+    '<section class="team-roster-column ' + classes[index] + '">' +
+      '<div class="team-roster-heading">' + names[index] + ' TEAM</div>' +
+      team.map(player => cardMode
+        ? '<div class="team-roster-player' + (player.is_me ? ' is-me' : '') + '"><span class="team-roster-name">' +
+          escapeHtml(player.display_name) + '</span><img class="team-roster-rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
+          escapeHtml(player.rank || "Unranked") + '"></div>'
+        : '<div class="team-roster-player' + (player.is_me ? ' is-me' : '') + '"><span class="team-roster-name">' +
+          escapeHtml(player.display_name) + '</span><img class="team-roster-rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
+          escapeHtml(player.rank || "Unranked") + '"></div>'
+      ).join("") +
+    '</section>'
   ).join("");
+  return true;
 }
 
-function renderRoundTeams(rankData) {
-  const players = rankData?.players || [];
-  const teams = [1, 2].map(teamNo => players.filter(p => Number(p.team_number) === teamNo));
-  const hasTeams = teams.some(team => team.length);
-  const teamNames = ["BLUE", "ORANGE"];
-  const teamClasses = ["blue-team", "orange-team"];
-  $("roundTeamsPanel").hidden = !hasTeams;
-  $("roundTeams").innerHTML = hasTeams ? teams.map((team, index) =>
-    '<div class="round-team-column ' + teamClasses[index] + '">' +
-    '<div class="round-team-column-title">' + teamNames[index] + ' TEAM</div>' +
-    team.map(p => '<div class="round-team-player' + (p.is_me ? ' is-me' : '') + '">' +
-      '<span>' + escapeHtml(p.display_name) + '</span>' +
-      '<span class="round-team-rank"><img src="' + rankIconPath(p.rank) + '" alt="">' +
-      escapeHtml(p.rank || "Unranked") + '</span></div>'
-    ).join("") + '</div>'
-  ).join("") : "";
+function renderRankedLobby(rankData) {
+  const players = rankData.players || [];
+  const hasTeams = players.some(player => Number(player.team_number) === 1 || Number(player.team_number) === 2);
+  if (hasTeams) {
+    $("playerPanelTitle").textContent = "TEAMS";
+    renderTeamColumns(players, "playerList", null);
+  } else {
+    $("playerPanelTitle").textContent = "PLAYERS";
+    $("playerList").innerHTML = players.map(player =>
+      '<div class="player' + (player.is_me ? ' is-me' : '') + '"><img class="rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
+      escapeHtml(player.rank || "Unranked") + '"><div class="player-name">' + escapeHtml(player.display_name) + '</div></div>'
+    ).join("");
+  }
 }
 function readSettings() {
   return {
@@ -722,15 +737,15 @@ async function showRoundResults() {
         ". The imposter was not identified.";
   }
 
+  let roundTeamPlayers = [];
   try {
     const { data: rankedData, error: rankedError } = await db.rpc("get_round_teams", {
       p_round_id: roundId
     });
     if (rankedError) throw rankedError;
-    renderRoundTeams(rankedData);
+    roundTeamPlayers = rankedData.players || [];
   } catch (teamError) {
     console.error("Couldn't load round teams:", teamError);
-    $("roundTeamsPanel").hidden = true;
   }
 
   const signedPoints = value => (Number(value) > 0 ? "+" : "") + Number(value || 0) + " pts";
@@ -772,10 +787,24 @@ async function showRoundResults() {
       (showMovement ? '<small class="' + movementClass + '">' + movementText + ' places</small>' : '') + '</div>' +
       '<div class="score-total"><strong class="leaderboard-score">' + player.score + '<small>PTS</small></strong></div></div>';
   }).join("");
-  $("revealedCards").innerHTML = (data.cards || []).map(card =>
-    '<div class="revealed-role-card ' + (card.role === "imposter" ? "imposter" : "teammate") + '"><div class="revealed-player-name">' + escapeHtml(card.display_name) +
-    '</div><div class="revealed-role">' + (card.role === "imposter" ? "IMPOSTER" : "TEAMMATE") +
-    '</div><div class="revealed-task">' + escapeHtml(card.task_text) + '</div></div>'
+  const teamByPlayerId = new Map(roundTeamPlayers.map(player => [player.id, player]));
+  const cards = data.cards || [];
+  const teamGroups = [1, 2].map(teamNo => ({
+    teamNo,
+    cards: cards.filter(card => Number(teamByPlayerId.get(card.player_id)?.team_number) === teamNo)
+  }));
+  $("revealedCards").innerHTML = teamGroups.map((group, index) =>
+    '<section class="revealed-team-column ' + (index === 0 ? "blue-team" : "orange-team") + '">' +
+      '<div class="revealed-team-heading">' + (index === 0 ? "BLUE" : "ORANGE") + ' TEAM</div>' +
+      '<div class="revealed-team-cards">' + group.cards.map(card => {
+        const teamPlayer = teamByPlayerId.get(card.player_id);
+        const rank = teamPlayer?.rank || "Unranked";
+        return '<div class="revealed-role-card ' + (card.role === "imposter" ? "imposter" : "teammate") + '">' +
+          '<div class="revealed-player-top"><img class="revealed-rank-icon" src="' + rankIconPath(rank) + '" alt="' +
+          escapeHtml(rank) + '"><div class="revealed-player-name">' + escapeHtml(card.display_name) + '</div></div>' +
+          '<div class="revealed-role">' + (card.role === "imposter" ? "IMPOSTER" : "TEAMMATE") +
+          '</div><div class="revealed-task">' + escapeHtml(card.task_text) + '</div></div>';
+      }).join("") + '</div></section>'
   ).join("");
   resultsShownFor = roundId;
   show("voteResultsScreen");
@@ -848,6 +877,13 @@ async function showFinalStandings() {
   if (roomError) { console.error(roomError); toast("Could not identify your final result: " + roomError.message); return; }
   const board = data.leaderboard || [];
   const myPlayerId = roomData.my_player_id;
+  const { data: teamData, error: teamError } = await db.rpc("get_lobby_players", { p_room_code: currentRoomCode });
+  if (teamError) {
+    console.error("Couldn't load final teams:", teamError);
+    $("finalTeamsPanel").hidden = true;
+  } else {
+    renderTeamColumns(teamData.players || [], "finalTeams", "finalTeamsPanel", true);
+  }
   const topScore = board.length ? Number(board[0].score) : null;
   const tiedForFirst = board.filter(player => Number(player.score) === topScore);
   const hasSoleWinner = board.length > 0 && tiedForFirst.length === 1;
