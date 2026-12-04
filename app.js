@@ -787,7 +787,7 @@ async function showRoundResults() {
     return '<div class="scoreboard-row' + (player.is_you ? ' is-you' : '') + '">' +
       '<div class="rank-number rank-' + (index === 0 ? 'first' : index === 1 ? 'second' : index === 2 ? 'third' : 'other') + '">' + (index + 1) + '</div>' +
       '<div class="scoreboard-player"><strong>' + escapeHtml(player.display_name) +
-      (player.is_you ? ' <span class="you-tag">YOU</span>' : '') + '</strong>' +
+      '</strong>' +
       (showMovement ? '<small class="' + movementClass + '">' + movementText + ' places</small>' : '') + '</div>' +
       '<div class="score-total"><strong class="leaderboard-score">' + player.score + '<small>PTS</small></strong>' +
       '<small class="round-points ' + (Number(player.round_points) > 0 ? 'points-up' : Number(player.round_points) < 0 ? 'points-down' : 'points-zero') +
