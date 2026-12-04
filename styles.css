@@ -691,3 +691,7 @@ button:focus-visible {
 .revealed-role-card{padding:44px 15px 18px;gap:5px}
 .revealed-role-card .revealed-player-name{margin:0}
 .revealed-role-card .revealed-task{margin-top:3px}
+
+
+/* Balance the private assignment card vertically without changing round-result cards. */
+#roleCard .card-bottom{margin-top:20px;padding-top:8px}
