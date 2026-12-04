@@ -633,3 +633,22 @@ button:focus-visible {
 .revealed-role-card.is-you{border:2px solid #63d9ee;box-shadow:0 0 0 1px rgba(99,217,238,.28),0 0 20px rgba(84,215,237,.2);position:relative}
 .revealed-role-card.is-you .revealed-player-name{color:#a8edff;font-weight:950}
 .revealed-role-card.is-you:after{content:"YOU";display:inline-block;margin-top:10px;padding:4px 8px;border-radius:5px;background:#16475a;color:#8deaff;font-size:8px;font-weight:900;letter-spacing:1.2px}
+
+
+/* Put rank emblems in the upper corner of assignment and reveal cards. */
+.role-card,.revealed-role-card{position:relative}
+.card-rank-corner{position:absolute;top:12px;right:12px;width:42px;height:42px;object-fit:contain;z-index:1}
+.revealed-role-card{padding:58px 15px 16px}
+.revealed-role-card .card-rank-corner{width:38px;height:38px;top:9px;right:9px}
+.revealed-role-card .revealed-player-name{font-size:13px;font-weight:850;text-align:center}
+
+/* Highlight the viewer's own secret card consistently, regardless of role. */
+.revealed-role-card.is-you{border:2px solid #63d9ee;box-shadow:0 0 0 1px rgba(99,217,238,.28),0 0 20px rgba(84,215,237,.2)}
+.revealed-role-card.is-you .revealed-player-name{color:#a8edff;font-weight:950}
+.revealed-role-card.is-you:after{content:none}
+
+/* Make the current player unmistakable in both team rosters without a YOU label. */
+.team-roster-player.is-me{position:relative;justify-content:flex-start;gap:10px;margin:0 -5px;padding:7px 8px 7px 13px;border:1px solid rgba(99,217,238,.5);border-radius:7px;background:linear-gradient(90deg,rgba(35,111,135,.28),rgba(35,111,135,.08));box-shadow:inset 3px 0 #63d9ee,0 0 12px rgba(84,215,237,.1)}
+.team-roster-player.is-me:before{content:"";position:absolute;left:5px;top:50%;width:4px;height:4px;border-radius:50%;background:#8cecff;box-shadow:0 0 8px 2px rgba(99,217,238,.65);transform:translateY(-50%)}
+.team-roster-player.is-me .team-roster-name{color:#b9f4ff;font-weight:950}
+.team-roster-player.is-me .team-roster-rank-icon{filter:drop-shadow(0 0 5px rgba(99,217,238,.35))}
