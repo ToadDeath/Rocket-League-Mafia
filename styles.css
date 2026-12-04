@@ -661,3 +661,15 @@ button:focus-visible {
 .scoreboard-panel .round-points.points-down{color:#ff8497}
 .scoreboard-panel .round-points.points-zero{color:#91a3bc}
 @media(max-width:480px){.scoreboard-panel .round-points{font-size:9px}}
+
+
+/* Keep the current player's team row clean: highlight the name, not a boxed marker. */
+.team-roster-player.is-me{justify-content:space-between;gap:9px;margin:0;padding:6px 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.team-roster-player.is-me:before{content:none}
+.team-roster-player.is-me .team-roster-name{color:#b9f4ff;font-weight:950;text-shadow:0 0 10px rgba(99,217,238,.22)}
+
+/* The viewer's teammate card gets the same cyan outline as their imposter card. */
+.revealed-team-column .revealed-role-card.teammate.is-you{border:2px solid #63d9ee;box-shadow:0 0 0 1px rgba(99,217,238,.28),0 0 20px rgba(84,215,237,.2)}
+
+/* Round score deltas are compact labels, not a second result banner. */
+.scoreboard-panel .round-points{border-top:0;padding-top:0}
