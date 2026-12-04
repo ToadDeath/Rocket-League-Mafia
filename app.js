@@ -222,43 +222,29 @@ async function saveMyRank(rank) {
 function renderRankedLobby(rankData) {
   const players = rankData.players || [];
   $("playerList").innerHTML = players.map((player) =>
-    '<div class="player"><img class="rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
+    '<div class="player' + (player.is_me ? ' is-me' : '') + '"><img class="rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
     escapeHtml(player.rank) + '"><div><div class="player-name">' + escapeHtml(player.display_name) +
     '</div><div class="player-status">' + escapeHtml(player.rank || "Unranked") +
-    (player.team_number ? " · TEAM " + player.team_number : "") +
     '</div></div></div>'
   ).join("");
+}
 
-  const teams = [1,2].map(teamNo => players.filter(p => Number(p.team_number) === teamNo));
+function renderRoundTeams(rankData) {
+  const players = rankData?.players || [];
+  const teams = [1, 2].map(teamNo => players.filter(p => Number(p.team_number) === teamNo));
   const hasTeams = teams.some(team => team.length);
   const teamNames = ["BLUE", "ORANGE"];
   const teamClasses = ["blue-team", "orange-team"];
-  $("rankedTeams").hidden = !hasTeams;
-  $("rankedTeams").innerHTML = hasTeams ? teams.map((team, index) =>
-    '<div class="ranked-team ' + teamClasses[index] + '"><strong>' + teamNames[index] + ' TEAM</strong>' +
-    '<div class="team-roster">' + (team.length ? team.map(p =>
-      '<div class="team-roster-player' + (p.is_me ? ' is-me' : '') + '">' +
-      '<span class="team-roster-name">' + escapeHtml(p.display_name) + (p.is_me ? ' <small>(YOU)</small>' : '') + '</span>' +
-      '<span class="team-roster-rank"><img src="' + rankIconPath(p.rank) + '" alt="">' +
+  $("roundTeamsPanel").hidden = !hasTeams;
+  $("roundTeams").innerHTML = hasTeams ? teams.map((team, index) =>
+    '<div class="round-team-column ' + teamClasses[index] + '">' +
+    '<div class="round-team-column-title">' + teamNames[index] + ' TEAM</div>' +
+    team.map(p => '<div class="round-team-player' + (p.is_me ? ' is-me' : '') + '">' +
+      '<span>' + escapeHtml(p.display_name) + '</span>' +
+      '<span class="round-team-rank"><img src="' + rankIconPath(p.rank) + '" alt="">' +
       escapeHtml(p.rank || "Unranked") + '</span></div>'
-    ).join("") : '<span class="team-empty">—</span>') + '</div></div>'
+    ).join("") + '</div>'
   ).join("") : "";
-
-  const me = players.find(p => p.is_me);
-  const myTeam = me && Number(me.team_number);
-  $("roundTeamInfo").innerHTML = myTeam
-    ? '<div class="round-team-label">YOUR TEAMS · YOU ARE ON ' + (myTeam === 1 ? 'BLUE' : 'ORANGE') + '</div>' +
-      '<div class="round-team-columns">' + teams.map((team, index) =>
-        '<div class="round-team-column ' + teamClasses[index] + '">' +
-        '<div class="round-team-column-title">' + teamNames[index] +
-        (myTeam === index + 1 ? ' · YOUR TEAM' : ' · OPPONENTS') + '</div>' +
-        team.map(p => '<div class="round-team-player' + (p.is_me ? ' is-me' : '') + '">' +
-          '<span>' + escapeHtml(p.display_name) + (p.is_me ? ' (YOU)' : '') + '</span>' +
-          '<span class="round-team-rank"><img src="' + rankIconPath(p.rank) + '" alt="">' +
-          escapeHtml(p.rank || "Unranked") + '</span></div>'
-        ).join("") + '</div>'
-      ).join("") + '</div>'
-    : "";
 }
 function readSettings() {
   return {
@@ -394,11 +380,13 @@ $("toggleTaskPanelBtn").onclick = () => {
 $("editTaskSelectionBtn").onclick = async () => {
   if (!isLobbyCreator) return;
   taskSelectionEditing = true;
+  taskLibraryLoadedFor = null;
   await loadLobbyTasks();
   updateTaskSelectionMode();
 };
 $("cancelTaskSelectionBtn").onclick = async () => {
   taskSelectionEditing = false;
+  taskLibraryLoadedFor = null;
   await loadLobbyTasks();
   updateTaskSelectionMode();
 };
@@ -688,8 +676,24 @@ async function showRoundResults() {
   } else if (data.tie) {
     $("voteSummary").textContent = "The vote was tied. No player was identified.";
   } else {
-    $("voteSummary").textContent = "The group voted for " +
-      (data.identified_player || "another player") + ". The imposter was not identified.";
+    const votedForMe = (data.leaderboard || []).some(player =>
+      player.is_you && player.player_id === data.identified_player_id
+    );
+    $("voteSummary").textContent = votedForMe
+      ? "The group voted for you. The imposter was not identified."
+      : "The group voted for " + (data.identified_player || "another player") +
+        ". The imposter was not identified.";
+  }
+
+  try {
+    const { data: rankedData, error: rankedError } = await db.rpc("get_lobby_players", {
+      p_room_code: currentRoomCode
+    });
+    if (rankedError) throw rankedError;
+    renderRoundTeams(rankedData);
+  } catch (teamError) {
+    console.error("Couldn't load round teams:", teamError);
+    $("roundTeamsPanel").hidden = true;
   }
 
   const signedPoints = value => (Number(value) > 0 ? "+" : "") + Number(value || 0) + " pts";
