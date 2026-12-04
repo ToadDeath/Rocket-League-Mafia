@@ -1,6 +1,8 @@
 -- Shared role task pool, role-sensitive rewards, and live lobby task visibility.
 -- Run after the existing rank and matchmaking migrations. Safe to rerun.
 
+begin;
+
 alter table public.tasks
   add column if not exists teammate_difficulty_points integer not null default 3,
   add column if not exists imposter_difficulty_points integer not null default 3;
@@ -244,3 +246,5 @@ revoke all on function public.save_shared_task_pool(text,boolean) from public,an
 grant execute on function public.get_lobby_tasks(text) to authenticated;
 grant execute on function public.save_task_selection(text,uuid[]) to authenticated;
 grant execute on function public.save_shared_task_pool(text,boolean) to authenticated;
+
+commit;
