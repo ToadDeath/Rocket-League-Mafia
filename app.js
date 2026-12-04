@@ -255,6 +255,12 @@ function renderTeamColumns(players, targetId, panelId, cardMode = false) {
 
 function renderRankedLobby(rankData) {
   const players = rankData.players || [];
+  const hasTeams = players.some(player => Number(player.team_number) === 1 || Number(player.team_number) === 2);
+  if (hasTeams) {
+    $("playerPanelTitle").textContent = "TEAMS";
+    renderTeamColumns(players, "playerList", null, true);
+    return;
+  }
   $("playerPanelTitle").textContent = "PLAYERS";
   $("playerList").innerHTML = players.map(player =>
     '<div class="player' + (player.is_me ? ' is-me' : '') + '"><img class="rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
@@ -871,13 +877,6 @@ async function showFinalStandings() {
   if (roomError) { console.error(roomError); toast("Could not identify your final result: " + roomError.message); return; }
   const board = data.leaderboard || [];
   const myPlayerId = roomData.my_player_id;
-  const { data: teamData, error: teamError } = await db.rpc("get_lobby_players", { p_room_code: currentRoomCode });
-  if (teamError) {
-    console.error("Couldn't load final teams:", teamError);
-    $("finalTeamsPanel").hidden = true;
-  } else {
-    renderTeamColumns(teamData.players || [], "finalTeams", "finalTeamsPanel", true);
-  }
   const topScore = board.length ? Number(board[0].score) : null;
   const tiedForFirst = board.filter(player => Number(player.score) === topScore);
   const hasSoleWinner = board.length > 0 && tiedForFirst.length === 1;
@@ -887,11 +886,8 @@ async function showFinalStandings() {
     const isMyWin = isWinner && viewerWon;
     const isTied = tiedForFirst.length > 1 && Number(player.score) === topScore;
     const isMe = player.player_id === myPlayerId;
-    const rowClass = isMyWin ? "game-winner" : isTied ? "game-tied" : isMe ? "game-self" : "";
-    const tag = isWinner ? (isMyWin
-      ? ' <span class="you-tag">WINNER</span>'
-      : ' <span class="neutral-tag">WINNER</span>')
-      : isTied ? ' <span class="neutral-tag">TIED</span>' : '';
+    const rowClass = (isMe ? "is-you " : "") + (isTied ? "game-tied" : isMe ? "game-self" : "");
+    const tag = isTied ? ' <span class="neutral-tag">TIED</span>' : '';
     const rankClass = index === 0 ? "first" : index === 1 ? "second" : index === 2 ? "third" : "other";
     return '<div class="scoreboard-row ' + rowClass + '"><div class="rank-number rank-' + rankClass + '">' + (index + 1) +
       '</div><div class="scoreboard-player"><strong>' + escapeHtml(player.display_name) +
