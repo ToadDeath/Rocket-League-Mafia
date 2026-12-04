@@ -680,3 +680,21 @@ button:focus-visible {
 
 /* Round score deltas are compact labels, not a second result banner. */
 .scoreboard-panel .round-points{border-top:0;padding-top:0}
+
+
+/* Compact the private assignment card now that its rank emblem is gone. */
+#roleCard.role-card{min-height:290px;padding:20px 23px}
+#roleCard .card-player-heading{margin-top:0}
+#roleCard .role-symbol{font-size:44px;margin:12px 0 5px}
+#roleCard #roleTitle{margin:4px 0}
+#roleCard #roleTaskTitle{margin:6px 0 12px!important}
+#roleCard .card-bottom{margin-top:8px;padding-top:8px}
+@media(max-width:700px){
+  #roleCard.role-card{min-height:260px;padding:18px}
+}
+
+/* Return round-result secret cards to a compact height while retaining
+   enough top clearance for the rank emblem. */
+.revealed-role-card{padding:32px 13px 13px;gap:3px}
+.revealed-role-card .revealed-player-name{margin:0}
+.revealed-role-card .revealed-task{margin-top:2px;line-height:1.4}
