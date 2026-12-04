@@ -539,3 +539,13 @@ button:focus-visible {
 .round-teams-panel .round-team-column{padding:12px}
 .round-teams-panel .round-team-player.is-me{color:#fff;text-shadow:0 0 12px #55c9e8}
 @media(max-width:420px){.round-teams-panel .round-team-columns{grid-template-columns:1fr}}
+
+
+/* Shared task pool setting in the lobby. */
+.shared-task-pool-setting{display:flex;align-items:flex-start;gap:10px;margin:0 0 18px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#0e1829;color:var(--text);font-size:12px;cursor:pointer}
+.shared-task-pool-setting input{accent-color:var(--cyan);margin:2px 0 0;flex:none}
+.shared-task-pool-setting span{display:grid;gap:4px}
+.shared-task-pool-setting strong{font-size:11px;font-weight:750}
+.shared-task-pool-setting small{font-size:10px;color:var(--muted);line-height:1.45}
+.shared-task-pool-setting input:disabled{opacity:.65}
+.task-meta{line-height:1.45}
