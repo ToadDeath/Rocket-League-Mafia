@@ -327,7 +327,10 @@ async function refreshLobby() {
       $("rolePlayerRankIcon").src = rankIconPath(myRank);
       $("rolePlayerRankIcon").alt = myRank + " rank";
       $("rolePlayerName").textContent = assignment.player_name || "";
-      if (rankedData?.players) renderTeamColumns(rankedData.players, "roundTeamRoster", "roundTeamPanel", true);
+      if (rankedData?.players) {
+        renderTeamColumns(rankedData.players, "roundTeamRoster", "roundTeamPanel", true);
+        renderTeamColumns(rankedData.players, "howDidItGoTeams", "howDidItGoTeamsPanel", true);
+      }
       $("roleTitle").textContent = assignment.role === "imposter" ? "IMPOSTER" : "TEAMMATE";
       $("roleSymbol").textContent = assignment.role === "imposter" ? "◆" : "◇";
       $("roleCard").classList.toggle("imposter", assignment.role === "imposter");
