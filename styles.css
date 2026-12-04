@@ -638,7 +638,7 @@ button:focus-visible {
 /* Put rank emblems in the upper corner of assignment and reveal cards. */
 .role-card,.revealed-role-card{position:relative}
 .card-rank-corner{position:absolute;top:12px;right:12px;width:42px;height:42px;object-fit:contain;z-index:1}
-.revealed-role-card{padding:58px 15px 16px}
+.revealed-role-card{display:flex;flex-direction:column;justify-content:center;min-height:190px;padding:58px 15px}
 .revealed-role-card .card-rank-corner{width:38px;height:38px;top:9px;right:9px}
 .revealed-role-card .revealed-player-name{font-size:13px;font-weight:850;text-align:center}
 
