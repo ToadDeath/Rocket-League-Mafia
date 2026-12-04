@@ -82,7 +82,7 @@ function taskRankGroup(score) {
   return [...majorRankGroups].reverse().find(group => group.min > 0 && value >= group.min)
     || majorRankGroups[0];
 }
-function renderTaskRankGroups(items, editable) {
+function renderTaskRankGroups(items, editable, role, sharedPool) {
   return majorRankGroups.map(group => {
     const tasks = items.filter(task => taskRankGroup(task.min_rank_score).label === group.label);
     if (!tasks.length) return "";
@@ -92,15 +92,21 @@ function renderTaskRankGroups(items, editable) {
       : "";
     return '<section class="task-rank-group"><h4 class="task-rank-heading">' + heading +
       '<span>' + escapeHtml(group.label) + '</span></h4><div class="task-rank-items">' +
-      tasks.map(task => editable
-        ? '<label class="task-option"><input type="checkbox" data-task-id="' + escapeHtml(task.id) +
-          '"' + (task.selected ? " checked" : "") + '><span>' + escapeHtml(task.task_text) +
-          '<small class="task-meta">' + Number(task.difficulty_points || 3) + ' pts</small></span></label>'
-        : '<div class="task-option task-option-readonly' + (task.selected ? ' is-selected' : '') +
-          '"><span>' + escapeHtml(task.task_text) + '<small class="task-meta">' +
-          Number(task.difficulty_points || 3) + ' pts</small></span><small>' +
-          (task.selected ? 'IN ROTATION' : 'AVAILABLE') + '</small></div>'
-      ).join("") + '</div></section>';
+      tasks.map(task => {
+        const teammatePoints = Number(task.teammate_difficulty_points ?? task.difficulty_points ?? 3);
+        const imposterPoints = Number(task.imposter_difficulty_points ?? task.difficulty_points ?? 3);
+        const pointsLabel = sharedPool
+          ? 'Teammate: ' + teammatePoints + ' pts · Imposter: ' + imposterPoints + ' pts'
+          : Number(role === "teammate" ? teammatePoints : imposterPoints) + ' pts';
+        return editable
+          ? '<label class="task-option"><input type="checkbox" data-task-id="' + escapeHtml(task.id) +
+            '"' + (task.selected ? " checked" : "") + '><span>' + escapeHtml(task.task_text) +
+            '<small class="task-meta">' + pointsLabel + '</small></span></label>'
+          : '<div class="task-option task-option-readonly' + (task.selected ? ' is-selected' : '') +
+            '"><span>' + escapeHtml(task.task_text) + '<small class="task-meta">' +
+            pointsLabel + '</small></span><small>' +
+            (task.selected ? 'IN ROTATION' : 'AVAILABLE') + '</small></div>';
+      }).join("") + '</div></section>';
   }).join("") || '<p class="muted tiny">No tasks available.</p>';
 }
 
@@ -291,9 +297,9 @@ async function refreshLobby() {
   if (data.room_status !== "waiting") {
     taskSelectionEditing = false;
     taskPanelExpanded = false;
-  } else if (!taskSelectionEditing) {
-    // Keep the read-only list current for everyone when the host changes it.
-    await loadLobbyTasks();
+  } else if (!taskSelectionEditing && taskPanelExpanded) {
+    // Refresh the shared task rotation while players have it open.
+    await loadLobbyTasks(true);
   }
   updateTaskSelectionMode();
 
@@ -336,8 +342,8 @@ async function refreshLobby() {
   }
 }
 
-async function loadLobbyTasks() {
-  if (!currentRoomCode || taskLibraryLoadedFor === currentRoomCode ||
+async function loadLobbyTasks(force = false) {
+  if (!currentRoomCode || (!force && taskLibraryLoadedFor === currentRoomCode) ||
       taskLoadInFlightFor === currentRoomCode) return;
   const roomCode = currentRoomCode;
   taskLoadInFlightFor = roomCode;
@@ -350,15 +356,21 @@ async function loadLobbyTasks() {
   }
   if (currentRoomCode !== roomCode) return;
   const tasks = data.tasks || [];
+  const sharedPool = !!data.shared_task_pool;
+  const sharedToggle = $("sharedTaskPoolToggle");
+  sharedToggle.checked = sharedPool;
+  sharedToggle.disabled = !isLobbyCreator || taskSelectionEditing;
   const renderTasks = (role, targetId) => {
     const items = tasks.filter(task => task.role === role);
-    $(targetId).innerHTML = renderTaskRankGroups(items, taskSelectionEditing && isLobbyCreator);
+    $(targetId).innerHTML = renderTaskRankGroups(items, taskSelectionEditing && isLobbyCreator, role, sharedPool);
   };
   renderTasks("teammate", "teammateTaskList");
   renderTasks("imposter", "imposterTaskList");
-  $("taskSelectionCounts").textContent =
-    tasks.filter(task => task.role === "teammate" && task.selected).length + " teammate tasks · " +
-    tasks.filter(task => task.role === "imposter" && task.selected).length + " imposter tasks selected";
+  const selectedTeammate = tasks.filter(task => task.role === "teammate" && task.selected).length;
+  const selectedImposter = tasks.filter(task => task.role === "imposter" && task.selected).length;
+  $("taskSelectionCounts").textContent = sharedPool
+    ? (selectedTeammate + selectedImposter) + " selected tasks available to both roles"
+    : selectedTeammate + " teammate tasks · " + selectedImposter + " imposter tasks selected";
   taskLibraryLoadedFor = roomCode;
   } finally {
     if (taskLoadInFlightFor === roomCode) taskLoadInFlightFor = null;
@@ -370,12 +382,13 @@ function updateTaskSelectionMode() {
   $("cancelTaskSelectionBtn").hidden = !taskSelectionEditing;
   $("taskSelectionPanel").classList.toggle("is-editing", taskSelectionEditing);
 }
-$("toggleTaskPanelBtn").onclick = () => {
+$("toggleTaskPanelBtn").onclick = async () => {
   if (!isLobbyCreator && taskSelectionEditing) return;
   taskPanelExpanded = !taskPanelExpanded;
   $("taskSelectionPanel").hidden = !taskPanelExpanded;
   $("toggleTaskPanelBtn").textContent = taskPanelExpanded ? "Hide task rotation" : "View task rotation";
   $("toggleTaskPanelBtn").setAttribute("aria-expanded", String(taskPanelExpanded));
+  if (taskPanelExpanded) await loadLobbyTasks(true);
 };
 $("editTaskSelectionBtn").onclick = async () => {
   if (!isLobbyCreator) return;
@@ -390,6 +403,30 @@ $("cancelTaskSelectionBtn").onclick = async () => {
   await loadLobbyTasks();
   updateTaskSelectionMode();
 };
+$("sharedTaskPoolToggle").addEventListener("change", async () => {
+  if (!currentRoomCode || !isLobbyCreator || taskSelectionEditing) return;
+  const toggle = $("sharedTaskPoolToggle");
+  const requestedValue = toggle.checked;
+  toggle.disabled = true;
+  try {
+    const { error } = await db.rpc("save_shared_task_pool", {
+      p_room_code: currentRoomCode,
+      p_enabled: requestedValue
+    });
+    if (error) throw error;
+    taskLibraryLoadedFor = null;
+    await loadLobbyTasks(true);
+    toast(requestedValue
+      ? "Both roles can now receive any selected task."
+      : "Task pools are separated by role again.");
+  } catch (error) {
+    toggle.checked = !requestedValue;
+    toast(error.message || "Couldn't update the shared task pool");
+  } finally {
+    toggle.disabled = !isLobbyCreator || taskSelectionEditing;
+  }
+});
+
 $("saveTaskSelectionBtn").onclick = async () => {
   if (!currentRoomCode || !isLobbyCreator || !taskSelectionEditing || busy) return;
   const selectedIds = [...document.querySelectorAll("#taskSelectionPanel input[data-task-id]:checked")]
