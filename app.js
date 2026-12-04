@@ -255,13 +255,8 @@ function renderTeamColumns(players, targetId, panelId, cardMode = false) {
 
 function renderRankedLobby(rankData) {
   const players = rankData.players || [];
-  const hasTeams = players.some(player => Number(player.team_number) === 1 || Number(player.team_number) === 2);
-  if (hasTeams) {
-    $("playerPanelTitle").textContent = "TEAMS";
-    renderTeamColumns(players, "playerList", null, true);
-    return;
-  }
   $("playerPanelTitle").textContent = "PLAYERS";
+  $("playerList").classList.remove("team-roster-columns");
   $("playerList").innerHTML = players.map(player =>
     '<div class="player' + (player.is_me ? ' is-me' : '') + '"><img class="rank-icon" src="' + rankIconPath(player.rank) + '" alt="' +
     escapeHtml(player.rank || "Unranked") + '"><div class="player-name">' + escapeHtml(player.display_name) + '</div></div>'
@@ -337,7 +332,8 @@ async function refreshLobby() {
       $("roleSymbol").textContent = assignment.role === "imposter" ? "◆" : "◇";
       $("roleCard").classList.toggle("imposter", assignment.role === "imposter");
       $("roleCard").dataset.role = assignment.role;
-      $("roleTaskTitle").textContent = assignment.task + " · " + Number(assignment.task_points || 3) + " pts";
+      $("roleTaskTitle").innerHTML = '<span class="assigned-task-name">' + escapeHtml(assignment.task) +
+        '</span><small class="assigned-task-points">' + Number(assignment.task_points || 3) + ' pts</small>';
       $("reportPlayerName").textContent = assignment.player_name || "";
       $("reportRoleLabel").textContent = assignment.role === "imposter" ? "IMPOSTER" : "TEAMMATE";
       $("reportTaskTitle").textContent = assignment.task;
@@ -751,6 +747,7 @@ async function showRoundResults() {
   } catch (teamError) {
     console.error("Couldn't load round teams:", teamError);
   }
+  renderTeamColumns(roundTeamPlayers, "howDidItGoTeams", "howDidItGoTeamsPanel", true);
 
   const signedPoints = value => (Number(value) > 0 ? "+" : "") + Number(value || 0) + " pts";
   const matchResult = data.my_match_result === "win" ? "Won" : "Lost";
@@ -803,7 +800,8 @@ async function showRoundResults() {
       '<div class="revealed-team-cards">' + group.cards.map(card => {
         const teamPlayer = teamByPlayerId.get(card.player_id);
         const rank = teamPlayer?.rank || "Unranked";
-        return '<div class="revealed-role-card ' + (card.role === "imposter" ? "imposter" : "teammate") + '">' +
+        const isMe = (data.leaderboard || []).some(player => player.is_you && player.player_id === card.player_id);
+        return '<div class="revealed-role-card ' + (card.role === "imposter" ? "imposter" : "teammate") + (isMe ? " is-you" : "") + '">' +
           '<div class="revealed-player-top"><img class="revealed-rank-icon" src="' + rankIconPath(rank) + '" alt="' +
           escapeHtml(rank) + '"><div class="revealed-player-name">' + escapeHtml(card.display_name) + '</div></div>' +
           '<div class="revealed-role">' + (card.role === "imposter" ? "IMPOSTER" : "TEAMMATE") +
