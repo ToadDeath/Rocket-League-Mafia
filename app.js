@@ -326,6 +326,8 @@ async function refreshLobby() {
       const myRank = rankedData?.players?.find(player => player.id === data.my_player_id)?.rank || "Unranked";
       $("rolePlayerRankIcon").src = rankIconPath(myRank);
       $("rolePlayerRankIcon").alt = myRank + " rank";
+      $("reportPlayerRankIcon").src = rankIconPath(myRank);
+      $("reportPlayerRankIcon").alt = myRank + " rank";
       $("rolePlayerName").textContent = assignment.player_name || "";
       if (rankedData?.players) {
         renderTeamColumns(rankedData.players, "roundTeamRoster", "roundTeamPanel", true);
@@ -805,8 +807,9 @@ async function showRoundResults() {
         const rank = teamPlayer?.rank || "Unranked";
         const isMe = (data.leaderboard || []).some(player => player.is_you && player.player_id === card.player_id);
         return '<div class="revealed-role-card ' + (card.role === "imposter" ? "imposter" : "teammate") + (isMe ? " is-you" : "") + '">' +
-          '<div class="revealed-player-top"><img class="revealed-rank-icon" src="' + rankIconPath(rank) + '" alt="' +
-          escapeHtml(rank) + '"><div class="revealed-player-name">' + escapeHtml(card.display_name) + '</div></div>' +
+          '<img class="revealed-rank-icon card-rank-corner" src="' + rankIconPath(rank) + '" alt="' +
+          escapeHtml(rank) + ' rank">' +
+          '<div class="revealed-player-name">' + escapeHtml(card.display_name) + '</div>' +
           '<div class="revealed-role">' + (card.role === "imposter" ? "IMPOSTER" : "TEAMMATE") +
           '</div><div class="revealed-task">' + escapeHtml(card.task_text) + '</div></div>';
       }).join("") + '</div></section>'
