@@ -637,10 +637,17 @@ button:focus-visible {
 
 /* Put rank emblems in the upper corner of assignment and reveal cards. */
 .role-card,.revealed-role-card{position:relative}
-.card-rank-corner{position:absolute;top:12px;right:12px;width:42px;height:42px;object-fit:contain;z-index:1}
-.revealed-role-card{display:flex;flex-direction:column;justify-content:center;min-height:190px;padding:58px 15px}
-.revealed-role-card .card-rank-corner{width:38px;height:38px;top:9px;right:9px}
-.revealed-role-card .revealed-player-name{font-size:13px;font-weight:850;text-align:center}
+.card-rank-corner{position:absolute;top:12px;right:12px;width:34px;height:34px;object-fit:contain;z-index:1}
+.role-card .card-player-heading{margin-top:8px}
+.role-card .role-symbol{margin:22px 0 8px;font-size:48px}
+.role-card #roleTitle{margin:5px 0}
+.role-card #roleTaskTitle{margin:8px 0 18px!important}
+.role-card #roleTaskTitle .assigned-task-points{font-size:14px;line-height:1.2;letter-spacing:.4px;color:#b4c8df;font-weight:850}
+.revealed-role-card{display:flex;flex-direction:column;justify-content:center;min-height:0;padding:44px 15px 18px;gap:5px}
+.revealed-role-card .card-rank-corner{width:34px;height:34px;top:8px;right:8px}
+.revealed-role-card .revealed-player-name{font-size:13px;font-weight:850;text-align:center;margin:0}
+.revealed-role-card .revealed-role{line-height:1.2}
+.revealed-role-card .revealed-task{margin-top:3px}
 
 /* Highlight the viewer's own secret card consistently, regardless of role. */
 .revealed-role-card.is-you{border:2px solid #63d9ee;box-shadow:0 0 0 1px rgba(99,217,238,.28),0 0 20px rgba(84,215,237,.2)}
@@ -655,8 +662,8 @@ button:focus-visible {
 
 
 /* Show each player's score change beneath their running total on round results. */
-.scoreboard-panel .score-total{align-items:flex-end;gap:5px}
-.scoreboard-panel .round-points{font-size:10px;line-height:1.2;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.scoreboard-panel .score-total{align-items:center;gap:3px}
+.scoreboard-panel .round-points{font-size:10px;line-height:1.2;font-weight:800;letter-spacing:.2px;white-space:nowrap;text-align:center}
 .scoreboard-panel .round-points.points-up{color:#58d9a6}
 .scoreboard-panel .round-points.points-down{color:#ff8497}
 .scoreboard-panel .round-points.points-zero{color:#91a3bc}
