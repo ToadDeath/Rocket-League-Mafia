@@ -686,8 +686,8 @@ async function showRoundResults() {
   }
 
   try {
-    const { data: rankedData, error: rankedError } = await db.rpc("get_lobby_players", {
-      p_room_code: currentRoomCode
+    const { data: rankedData, error: rankedError } = await db.rpc("get_round_teams", {
+      p_round_id: roundId
     });
     if (rankedError) throw rankedError;
     renderRoundTeams(rankedData);
