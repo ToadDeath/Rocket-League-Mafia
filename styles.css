@@ -583,3 +583,29 @@ button:focus-visible {
 }
 
 .rank-guidance{display:block;margin-top:3px;color:var(--muted-text,#8b98a8);font-size:11px;font-weight:400;letter-spacing:0;text-transform:none}
+
+
+/* Keep task rewards on their own line, including in read-only task lists. */
+.task-option{flex-wrap:wrap}
+.task-option-copy{display:flex;flex-direction:column;align-items:flex-start;flex:1 1 100%;min-width:0;width:100%;gap:4px}
+.task-name{display:block;width:100%}
+.task-meta{display:block;width:100%;white-space:normal;flex:none}
+.task-option-readonly .task-meta{white-space:normal;flex:none}
+
+/* Show the selected player's rank emblem on their private role card. */
+.card-player-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;max-width:100%}
+.card-player-heading .card-player-name{margin:0}
+.role-player-rank-icon{width:42px;height:42px;object-fit:contain;flex:none}
+
+/* Team rosters are visible with the private role card and in the lobby. */
+.round-team-panel{width:100%;margin:14px 0 18px;padding:14px}
+.round-team-panel .panel-heading{margin-bottom:10px}
+.round-team-panel .team-roster-columns{grid-template-columns:1fr 1fr}
+@media(max-width:420px){.round-team-panel .team-roster-columns{grid-template-columns:1fr}}
+
+/* Teammate cards stay neutral inside either colored team column. */
+.revealed-team-column .revealed-role-card.teammate{background:linear-gradient(145deg,#202b3c,#151e2d);border-color:#52647b}
+.revealed-team-column .revealed-role-card.teammate .revealed-role{color:#b8c9df}
+
+/* On final standings, highlight the viewer rather than labeling the winner. */
+#finalStandings .scoreboard-row.is-you .scoreboard-player strong{font-weight:950;color:#a8edff}
