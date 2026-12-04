@@ -559,7 +559,6 @@ button:focus-visible {
 .task-meta{display:block;white-space:normal;overflow-wrap:anywhere;margin-top:0}
 
 /* Blue and orange team rosters on the lobby and final standings screens. */
-#playerList:has(.team-roster-column){grid-template-columns:1fr 1fr;gap:10px}
 .team-roster-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .team-roster-column{display:grid;align-content:start;gap:9px;min-width:0;padding:13px;border:1px solid;border-radius:10px}
 .team-roster-heading,.revealed-team-heading{font-size:10px;font-weight:900;letter-spacing:1.4px}
@@ -579,7 +578,7 @@ button:focus-visible {
 .revealed-player-name{min-width:0;overflow-wrap:anywhere;margin:0;text-align:left}
 .revealed-role-card{min-width:0}
 @media(max-width:650px){
-  #playerList:has(.team-roster-column),.team-roster-columns,.revealed-cards-grid{grid-template-columns:1fr}
+  .team-roster-columns,.revealed-cards-grid{grid-template-columns:1fr}
 }
 
 .rank-guidance{display:block;margin-top:3px;color:var(--muted-text,#8b98a8);font-size:11px;font-weight:400;letter-spacing:0;text-transform:none}
@@ -609,3 +608,28 @@ button:focus-visible {
 
 /* On final standings, highlight the viewer rather than labeling the winner. */
 #finalStandings .scoreboard-row.is-you .scoreboard-player strong{font-weight:950;color:#a8edff}
+
+
+/* The lobby is always a player list. Teams belong to active round screens only. */
+#playerList{grid-template-columns:1fr 1fr}
+.lobby-footer .home-actions{margin:0;gap:12px;flex-direction:row;align-items:center}
+.lobby-footer .home-actions .btn{width:auto;flex:0 1 auto}
+@media(max-width:580px){
+  .lobby-footer .home-actions{width:100%;flex-direction:row;flex-wrap:nowrap}
+  .lobby-footer .home-actions .btn{width:auto;flex:1 1 0;padding:13px 10px}
+}
+
+/* Put assigned task points on a distinct line below the task itself. */
+#roleTaskTitle{display:flex;flex-direction:column;align-items:center;gap:7px}
+#roleTaskTitle .assigned-task-name{display:block}
+#roleTaskTitle .assigned-task-points{display:block;color:#8fa8c7;font-size:11px;font-weight:800;letter-spacing:1px}
+
+/* Preserve access to the teams after continuing to match reporting. */
+.how-did-it-go-teams{max-width:560px;margin:0 auto 18px}
+.how-did-it-go-teams .team-roster-columns{grid-template-columns:1fr 1fr}
+@media(max-width:580px){.how-did-it-go-teams .team-roster-columns{grid-template-columns:1fr}}
+
+/* Make the viewer's secret card immediately recognizable in round results. */
+.revealed-role-card.is-you{border:2px solid #63d9ee;box-shadow:0 0 0 1px rgba(99,217,238,.28),0 0 20px rgba(84,215,237,.2);position:relative}
+.revealed-role-card.is-you .revealed-player-name{color:#a8edff;font-weight:950}
+.revealed-role-card.is-you:after{content:"YOU";display:inline-block;margin-top:10px;padding:4px 8px;border-radius:5px;background:#16475a;color:#8deaff;font-size:8px;font-weight:900;letter-spacing:1.2px}
