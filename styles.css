@@ -549,3 +549,5 @@ button:focus-visible {
 .shared-task-pool-setting small{font-size:10px;color:var(--muted);line-height:1.45}
 .shared-task-pool-setting input:disabled{opacity:.65}
 .task-meta{line-height:1.45}
+
+/* Keep shared task pool setting consistent across lobby refreshes. */
