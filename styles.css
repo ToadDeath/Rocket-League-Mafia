@@ -551,3 +551,33 @@ button:focus-visible {
 .task-meta{line-height:1.45}
 
 /* Keep shared task pool setting consistent across lobby refreshes. */
+
+
+/* Task point values always sit beneath the task name. */
+.task-option-copy{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0;flex:1}
+.task-name{display:block;min-width:0}
+.task-meta{display:block;white-space:normal;overflow-wrap:anywhere;margin-top:0}
+
+/* Blue and orange team rosters on the lobby and final standings screens. */
+#playerList:has(.team-roster-column){grid-template-columns:1fr 1fr;gap:10px}
+.team-roster-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team-roster-column{display:grid;align-content:start;gap:9px;min-width:0;padding:13px;border:1px solid;border-radius:10px}
+.team-roster-heading,.revealed-team-heading{font-size:10px;font-weight:900;letter-spacing:1.4px}
+.team-roster-column.blue-team,.revealed-team-column.blue-team{background:linear-gradient(145deg,#102b49,#101f34);border-color:#28649a}
+.team-roster-column.orange-team,.revealed-team-column.orange-team{background:linear-gradient(145deg,#40251e,#241b1b);border-color:#9a5738}
+.team-roster-column.blue-team .team-roster-heading,.revealed-team-column.blue-team .revealed-team-heading{color:#62b5ff}
+.team-roster-column.orange-team .team-roster-heading,.revealed-team-column.orange-team .revealed-team-heading{color:#ff9a62}
+.team-roster-player{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0;padding:6px 0;color:#e0e9f5;font-size:12px}
+.team-roster-name{min-width:0;overflow-wrap:anywhere}
+.team-roster-rank-icon{width:30px;height:30px;object-fit:contain;flex:none}
+.final-teams-panel{margin-top:18px}
+.revealed-cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.revealed-team-column{display:grid;align-content:start;gap:10px;min-width:0;padding:12px;border:1px solid;border-radius:10px}
+.revealed-team-cards{display:grid;gap:9px}
+.revealed-player-top{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.revealed-rank-icon{width:34px;height:34px;object-fit:contain;flex:none}
+.revealed-player-name{min-width:0;overflow-wrap:anywhere;margin:0;text-align:left}
+.revealed-role-card{min-width:0}
+@media(max-width:650px){
+  #playerList:has(.team-roster-column),.team-roster-columns,.revealed-cards-grid{grid-template-columns:1fr}
+}
