@@ -531,3 +531,11 @@ button:focus-visible {
 .round-team-column-title{font-size:9px;font-weight:900;letter-spacing:.8px;margin-bottom:2px}
 .round-team-player{align-items:flex-start;font-size:10px}
 @media(max-width:420px){.round-team-columns{grid-template-columns:1fr}.team-roster-player{font-size:10px}}
+
+
+/* Keep the lobby roster focused on current players and ranks. */
+.player.is-me .player-name{color:var(--cyan)}
+.round-teams-panel .round-team-columns{grid-template-columns:1fr 1fr}
+.round-teams-panel .round-team-column{padding:12px}
+.round-teams-panel .round-team-player.is-me{color:#fff;text-shadow:0 0 12px #55c9e8}
+@media(max-width:420px){.round-teams-panel .round-team-columns{grid-template-columns:1fr}}
