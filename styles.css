@@ -652,3 +652,12 @@ button:focus-visible {
 .team-roster-player.is-me:before{content:"";position:absolute;left:5px;top:50%;width:4px;height:4px;border-radius:50%;background:#8cecff;box-shadow:0 0 8px 2px rgba(99,217,238,.65);transform:translateY(-50%)}
 .team-roster-player.is-me .team-roster-name{color:#b9f4ff;font-weight:950}
 .team-roster-player.is-me .team-roster-rank-icon{filter:drop-shadow(0 0 5px rgba(99,217,238,.35))}
+
+
+/* Show each player's score change beneath their running total on round results. */
+.scoreboard-panel .score-total{align-items:flex-end;gap:5px}
+.scoreboard-panel .round-points{font-size:10px;line-height:1.2;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.scoreboard-panel .round-points.points-up{color:#58d9a6}
+.scoreboard-panel .round-points.points-down{color:#ff8497}
+.scoreboard-panel .round-points.points-zero{color:#91a3bc}
+@media(max-width:480px){.scoreboard-panel .round-points{font-size:9px}}
